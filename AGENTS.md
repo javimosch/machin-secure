@@ -55,6 +55,12 @@ completion itself — the *operator's own LLM* is the one that reasons. Here the
 The verdict store is a plain JSON file, `<target-dir>/.machin-secure.verdicts.json`
 by default (override with `--store PATH`), excluded from scanning itself.
 
+**Baseline** (`secure baseline`): `.machin-secure.baseline.json` holds
+(rule, relative path, sha256 of snippet, count); applied once after the scan.
+
+**Writing rules:** one line at a time. Never match a safeguard to report its
+absence, and group alternations (`x.*(a|b)`, not `x.*a|b`). Run `test/run.sh`.
+
 ## Build
 
 ```sh

@@ -42,6 +42,7 @@ type Run struct {
 	scanned    int
 	skipped    int
 	suppressed int
+	baselined  int
 	rules_n    int
 }
 
@@ -316,6 +317,91 @@ func pattern_suppressed(rule, file) (b) {
 	}
 }
 
+// ---- baseline (accepted findings; later scans report only new ones) ----
+// Keys use the target-relative path and the line text, so a baseline survives
+// moved lines and a different checkout path. `count` keeps a second copy of an
+// accepted line visible.
+
+type BaselineRec struct {
+	rule  string
+	file  string
+	text  string
+	count int
+}
+
+func rel_path(target, file) (r) {
+	k, _, _ := stat(target)
+	if k == 1 {
+		r = substr(file, last_index(file, "/")+1, len(file))
+		return
+	}
+	r = file
+	if has_prefix(file, target + "/") { r = substr(file, len(target)+1, len(file)) }
+	while has_prefix(r, "/") { r = substr(r, 1, len(r)) }
+}
+
+func default_baseline_path(target) (path) {
+	k, _, _ := stat(target)
+	dir := target
+	if k == 1 {
+		bi := last_index(target, "/")
+		dir = "."
+		if bi >= 0 { dir = substr(target, 0, bi) }
+	}
+	path = dir + "/.machin-secure.baseline.json"
+}
+
+func baseline_key(rule, file, text) (k) {
+	k = rule + "|" + file + "|" + text
+}
+
+func write_baseline(path, target) {
+	counts := make(map[string]int)
+	for _, f := range run.findings {
+		k := baseline_key(f.rule, rel_path(target, f.file), sha256(f.snippet))
+		if has(counts, k) { counts[k] = counts[k] + 1 } else { counts[k] = 1 }
+	}
+	out := []BaselineRec{}
+	for _, f := range run.findings {
+		file := rel_path(target, f.file)
+		text := sha256(f.snippet)
+		k := baseline_key(f.rule, file, text)
+		if counts[k] == 0 { continue }
+		out = append(out, BaselineRec{rule: f.rule, file: file, text: text, count: counts[k]})
+		counts[k] = 0
+	}
+	write_file(path, json(out))
+	if read_file(path) != json(out) {
+		fail(92, "baseline_not_written", "could not write " + path, "check the --baseline path")
+	}
+	println("{\"ok\":true,\"baselined\":" + str(len(run.findings)) + ",\"store\":" + json(path) + "}")
+}
+
+// apply_baseline removes accepted findings from run.findings (kept with
+// --show-all, but still counted).
+func apply_baseline(path, target) {
+	s := read_file(path)
+	if len(s) == 0 { return }
+	left := make(map[string]int)
+	for _, r := range parse(s, []BaselineRec{}) { left[baseline_key(r.rule, r.file, r.text)] = r.count }
+	kept := []Finding{}
+	for _, f := range run.findings {
+		k := baseline_key(f.rule, rel_path(target, f.file), sha256(f.snippet))
+		if has(left, k) && left[k] > 0 {
+			left[k] = left[k] - 1
+			run.baselined = run.baselined + 1
+			if !want_show_all { continue }
+		}
+		kept = append(kept, f)
+	}
+	run.findings = kept
+}
+
+// the tool's own stores quote findings, so they are never scanned
+func is_own_store(name) (b) {
+	b = has_suffix(name, ".machin-secure.verdicts.json") || has_suffix(name, ".machin-secure.patterns.json") || has_suffix(name, ".machin-secure.baseline.json")
+}
+
 // ---- rule loading ----
 
 func load_rules(path) (rules) {
@@ -559,7 +645,7 @@ func diff_scan(target, base, rules) {
 		full := target + "/" + rel
 		k, size, _ := stat(full)
 		if k != 1 { continue }  // deleted/renamed-away files won't stat as a file
-		if has_suffix(rel, ".machin-secure.verdicts.json") { continue }
+		if is_own_store(rel) { continue }
 		if size > 1000000 { run.skipped = run.skipped + 1 ; continue }
 		lang := lang_of(full)
 		if lang == "" { continue }
@@ -584,7 +670,7 @@ func collect_files(dir, depth) (jobs) {
 			sub := collect_files(full, depth+1)
 			for _, j := range sub { jobs = append(jobs, j) }
 		} else if k == 1 {
-			if has_suffix(name, ".machin-secure.verdicts.json") { continue }
+			if is_own_store(name) { continue }
 			if size > 1000000 { run.skipped = run.skipped + 1 ; continue }
 			lang := lang_of(full)
 			if lang == "" { continue }
@@ -742,6 +828,7 @@ func emit_summary() {
 	m["scanned"] = run.scanned
 	m["skipped"] = run.skipped
 	m["suppressed"] = run.suppressed
+	m["baselined"] = run.baselined
 	m["rules"] = run.rules_n
 	// cli-output-spec §1: include version so consumers can detect schema changes.
 	// m is map[string]int, so we emit the ints via json(m) and splice in the
@@ -1020,7 +1107,7 @@ func cmd_suppress(a) {
 
 func guide_json() (g) {
 	g = "{"
-	g = g + "\"machin-secure\":\"a free, deterministic, agent-first security scanner (1000 rules, 25 languages, SARIF to GitHub)\","
+	g = g + "\"machin-secure\":\"a free, deterministic, agent-first security scanner (868 rules, 25 languages, SARIF to GitHub)\","
 	g = g + "\"one_liner\":\"A regex-based SAST that runs in your CI on every push for free — no per-developer seat tax, no LLM API calls, your code never leaves your runner. The scan loop is deterministic; the judgment (triage, false-positive suppression) is BYOK — your agent or your engineer decides, and the tool persists the verdict.\","
 	g = g + "\"model\":{"
 	g = g + "\"split\":\"DETERMINISTIC SCAN LOOP (regex rules, no API calls, free, every push) / BYOK JUDGMENT (your agent or engineer triages findings, files verdicts and suppression patterns that persist across scans). The tool never calls an LLM — the CLI is the agent interface.\","
@@ -1038,6 +1125,7 @@ func guide_json() (g) {
 	g = g + "\"finding\":\"a JSONL object: {id, rule, file, line, severity, cwe, message, snippet, verdict, ctx_before, ctx_after}. The id is a stable SHA-256 of (rule|file|trimmed_line) — pass it to `secure verdict`.\","
 	g = g + "\"verdict\":\"the agent's judgment on a specific finding id: 'keep' (confirmed real) or 'drop' (false positive). Dropped findings are suppressed in future scans. Stored in .machin-secure.verdicts.json.\","
 	g = g + "\"suppress_pattern\":\"a rule-level false-positive filter: (rule, glob) → suppress. Instead of dropping 30 individual findings from the same rule on *.vue files, file one pattern and they stay dropped. Stored in .machin-secure.patterns.json.\","
+	g = g + "\"baseline\":\"`secure baseline` accepts all current findings (.machin-secure.baseline.json); later scans report only new ones and count the rest as `baselined`. Matched by rule, relative path and line text.\","
 	g = g + "\"pending\":\"--pending emits only unreviewed findings (verdict == \\\"\\\"), excluding both keep and drop. The agent's work queue — what's new since last triage.\","
 	g = g + "\"context\":\"--context N emits ±N lines of code around each finding as ctx_before/ctx_after arrays, so the agent can triage without a read_file round-trip per finding.\","
 	g = g + "\"diff_base\":\"--diff-base REF scans only files changed vs REF (git diff --name-only REF...HEAD). For CI/PR-scoped scans — fast feedback on what changed.\","
@@ -1046,6 +1134,7 @@ func guide_json() (g) {
 	g = g + "\"commands\":{"
 	g = g + "\"scan\":[\"secure --target . [--rules rules.json]\",\"secure --target . --diff-base origin/main\",\"secure --target . --pending --context 3\",\"secure --target . --sarif > results.sarif\",\"secure --target . --summary\"],"
 	g = g + "\"verdict\":[\"secure verdict --target . <id> <keep|drop> [--reason TEXT]\",\"secure verdict --target . --stdin < batch.jsonl\"],"
+	g = g + "\"baseline\":[\"secure baseline --target .\",\"secure --target . --no-baseline\"],"
 	g = g + "\"suppress\":[\"secure suppress --target . --rule RULE --glob GLOB [--reason TEXT]\",\"secure suppress --target . --stdin < batch.jsonl\"],"
 	g = g + "\"introspection\":[\"secure guide\",\"secure guide --human\",\"secure --help\",\"secure help-json\",\"secure telemetry\",\"secure update --check\",\"secure feedback \\\"<message>\\\" [--kind bug|idea|praise|note]\",\"secure rules search <query>\"],"
 	g = g + "\"community_rules\":[\"secure rules search <query> [--lang <lang>]\",\"secure rules show <rule-id>\",\"secure rules install <rule-id>\",\"secure rules submit <file.json>\",\"secure rules validate <file.json>\",\"secure rules list [--community]\"]},"
@@ -1073,7 +1162,7 @@ func guide_json() (g) {
 
 func guide_human() (h) {
 	h = "# machin-secure — agent-first security scanner\n\n"
-	h = h + "A free, deterministic, regex-based SAST: 1000 rules, 25 languages, SARIF to GitHub.\n"
+	h = h + "A free, deterministic, regex-based SAST: 868 rules, 25 languages, SARIF to GitHub.\n"
 	h = h + "The scan loop is deterministic and free; the judgment is BYOK — your agent decides.\n\n"
 	h = h + "## The model\n\n"
 	h = h + "- **Deterministic scan loop**: regex rules, no API calls, runs in CI on every push for free.\n"
@@ -1090,6 +1179,7 @@ func guide_human() (h) {
 	h = h + "5. next scan: --pending shows only genuinely new findings\n\n"
 	h = h + "## Commands\n\n"
 	h = h + "- `secure --target . [flags]` — scan (JSONL by default)\n"
+	h = h + "- `secure baseline` — accept current findings, report only new ones afterwards\n"
 	h = h + "- `secure verdict <id> <keep|drop>` — persist a finding verdict\n"
 	h = h + "- `secure suppress --rule R --glob G` — persist a suppression pattern\n"
 	h = h + "- `secure guide [--human]` — this guide\n"
@@ -1219,7 +1309,8 @@ func cmd_help_json(a) {
 	h = h + "\"version\":\"" + version + "\","
 	h = h + "\"output\":\"jsonl\","
 	h = h + "\"commands\":{"
-	h = h + "\"scan\":{\"args\":[\"[target]\"],\"flags\":[\"--rules PATH\",\"--summary\",\"--sarif\",\"--show-all\",\"--pending\",\"--store PATH\",\"--patterns-store PATH\",\"--diff\",\"--diff-base REF\",\"--workers N\",\"--context N\",\"--hart\",\"--hart-owner NAME\",\"--hart-artifact NAME\",\"--json\",\"--no-interactive\",\"--yes\",\"--no-color\"],\"auth\":false},"
+	h = h + "\"scan\":{\"args\":[\"[target]\"],\"flags\":[\"--rules PATH\",\"--summary\",\"--sarif\",\"--show-all\",\"--pending\",\"--baseline FILE\",\"--no-baseline\",\"--store PATH\",\"--patterns-store PATH\",\"--diff\",\"--diff-base REF\",\"--workers N\",\"--context N\",\"--hart\",\"--hart-owner NAME\",\"--hart-artifact NAME\",\"--json\",\"--no-interactive\",\"--yes\",\"--no-color\"],\"auth\":false},"
+	h = h + "\"baseline\":{\"args\":[],\"flags\":[\"--target PATH\",\"--baseline FILE\"],\"auth\":false},"
 	h = h + "\"verdict\":{\"args\":[\"<id>\",\"<keep|drop>\"],\"flags\":[\"--target PATH\",\"--store PATH\",\"--reason TEXT\",\"--stdin\"],\"auth\":false},"
 	h = h + "\"suppress\":{\"args\":[],\"flags\":[\"--target PATH\",\"--rule RULE\",\"--glob GLOB\",\"--reason TEXT\",\"--patterns-store PATH\",\"--stdin\"],\"auth\":false},"
 	h = h + "\"guide\":{\"args\":[],\"flags\":[\"--human\"],\"auth\":false},"
@@ -1746,11 +1837,11 @@ func unq(s) (r) {
 func json_unescape(s) (r) {
 	// protect \\ first with a placeholder, then unescape other sequences,
 	// then restore the placeholder as a single backslash
-	r = replace(s, "\\\\", "\x01")  // \\ -> placeholder
+	r = replace(s, "\\\\", "@@BS@@")  // \\ -> placeholder
 	r = replace(r, "\\\"", "\"")     // \" -> "
 	r = replace(r, "\\n", "\n")      // \n -> newline
 	r = replace(r, "\\t", "\t")      // \t -> tab
-	r = replace(r, "\x01", "\\")     // placeholder -> \
+	r = replace(r, "@@BS@@", "\\")     // placeholder -> \
 	return r
 }
 
@@ -2270,8 +2361,12 @@ func main() {
 	diff_base := ""
 	workers := 8
 	help := false
+	baseline_path := ""
+	no_baseline := false
 
+	making_baseline := len(a) > 1 && a[1] == "baseline"
 	i := 1
+	if making_baseline { i = 2 ; current_verb = "baseline" }
 	for i < len(a) {
 		arg := a[i]
 		if arg == "--target" { i = i + 1 ; if i < len(a) { target = a[i] } }
@@ -2284,6 +2379,8 @@ func main() {
 		if arg == "--store" { i = i + 1 ; if i < len(a) { store_path = a[i] } }
 		if arg == "--patterns-store" { i = i + 1 ; if i < len(a) { patterns_store = a[i] } }
 		if arg == "--show-all" { want_show_all = true }
+		if arg == "--baseline" { i = i + 1 ; if i < len(a) { baseline_path = a[i] } }
+		if arg == "--no-baseline" { no_baseline = true }
 		if arg == "--pending" { want_pending = true }
 		if arg == "--diff" { want_diff = true }
 		if arg == "--diff-base" { want_diff = true ; i = i + 1 ; if i < len(a) { diff_base = a[i] } }
@@ -2302,6 +2399,7 @@ func main() {
 		println("machin-secure — KISS security auditor (agent-first, JSONL output)")
 		println("")
 		println("usage: secure [OPTIONS] [TARGET]")
+		println("       secure baseline [--target PATH] [--baseline FILE]")
 		println("       secure verdict --target PATH <id> <keep|drop> [--reason TEXT]")
 		println("       secure suppress --target PATH --rule RULE --glob GLOB [--reason TEXT]")
 		println("       secure guide [--human]")
@@ -2330,6 +2428,9 @@ func main() {
 		println("                       — patterns are filed via `secure suppress` and suppress findings")
 		println("                       by (rule, glob) at scan time, so the agent triages a pattern once,")
 		println("                       not 30 individual findings. See `secure suppress --help`.")
+		println("  --baseline FILE      accepted findings to hide (default: <target-dir>/.machin-secure.baseline.json,")
+		println("                       written by `secure baseline`); --show-all includes them again")
+		println("  --no-baseline        ignore the baseline")
 		println("  --diff               scan only files changed in the working tree (git diff --name-only)")
 		println("  --diff-base REF      scan only files changed vs REF (git diff --name-only REF...HEAD),")
 		println("                       for CI/PR-scoped scans; implies --diff. Target must be a git repo.")
@@ -2411,6 +2512,24 @@ func main() {
 		if lang != "" { scan_file(target, lang, rules) }
 	} else {
 		parallel_walk(target, rules, workers)
+	}
+
+	explicit_baseline := baseline_path != ""
+	if !explicit_baseline { baseline_path = default_baseline_path(target) }
+	if making_baseline {
+		if want_diff {
+			fail(80, "invalid_arguments", "baseline needs a full scan, not --diff", "secure baseline --target PATH")
+		}
+		write_baseline(baseline_path, target)
+		tel_finish(0)
+		exit(0)
+	}
+	if !no_baseline {
+		bk, _, _ := stat(baseline_path)
+		if explicit_baseline && bk != 1 {
+			fail(92, "baseline_not_found", "baseline not found: " + baseline_path, "create it with: secure baseline --target PATH")
+		}
+		apply_baseline(baseline_path, target)
 	}
 
 	if want_sarif {

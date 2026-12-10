@@ -377,16 +377,6 @@
     ]
   },
   {
-    "id": "cookie-missing-httponly",
-    "pattern": "Set-Cookie:.*(?i:.*)(?!.*HttpOnly)",
-    "severity": "low",
-    "cwe": "CWE-1004",
-    "message": "cookie without HttpOnly",
-    "langs": [
-      "*"
-    ]
-  },
-  {
     "id": "cookie-missing-secure",
     "pattern": "res\\.cookie\\s*\\([^)]*secure\\s*:\\s*false",
     "severity": "medium",
@@ -1356,26 +1346,6 @@
     ]
   },
   {
-    "id": "npm-caret-dep",
-    "pattern": "\"\\^[0-9]",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "caret (^) allows minor version upgrades (unpinned)",
-    "langs": [
-      "json"
-    ]
-  },
-  {
-    "id": "npm-tilde-dep",
-    "pattern": "\"~[0-9]",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "tilde (~) allows patch upgrades (unpinned)",
-    "langs": [
-      "json"
-    ]
-  },
-  {
     "id": "cargo-star-dep",
     "pattern": "version\\s*=\\s*\"\\*\"",
     "severity": "high",
@@ -1621,17 +1591,6 @@
     "severity": "medium",
     "cwe": "CWE-400",
     "message": "GraphQL no complexity/cost limit (DoS via expensive queries)",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "websocket-no-origin-check",
-    "pattern": "verifyClient\\s*:",
-    "severity": "low",
-    "cwe": "CWE-346",
-    "message": "WebSocket verifyClient present — verify it checks origin strictly (CSWSH risk)",
     "langs": [
       "js",
       "ts"
@@ -1924,19 +1883,8 @@
     ]
   },
   {
-    "id": "debug-code-console",
-    "pattern": "console\\.(log|debug|trace)\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-489",
-    "message": "debug console.log left in code (may leak sensitive data in prod)",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
     "id": "debug-code-print",
-    "pattern": "^\\s*print\\s*\\(.*password|secret|token|key",
+    "pattern": "^\\s*print\\s*\\(.*(password|passwd|secret|token|api_?key)",
     "severity": "medium",
     "cwe": "CWE-532",
     "message": "print statement with sensitive variable (log leak)",
@@ -2006,7 +1954,7 @@
   },
   {
     "id": "py-assert-statement",
-    "pattern": "^\\s*assert\\s+.*password|secret|token|key",
+    "pattern": "^\\s*assert\\s+.*(password|passwd|secret|token|api_?key)",
     "severity": "medium",
     "cwe": "CWE-617",
     "message": "assert used for sensitive check (stripped in -O mode — use raise instead)",
@@ -2224,7 +2172,7 @@
   },
   {
     "id": "go-sprintf-sql",
-    "pattern": "fmt\\.Sprintf\\s*\\(.*SELECT|INSERT|UPDATE|DELETE",
+    "pattern": "fmt\\.Sprintf\\s*\\(.*(SELECT .*FROM|INSERT INTO|UPDATE .* SET|DELETE FROM)",
     "severity": "high",
     "cwe": "CWE-89",
     "message": "fmt.Sprintf in SQL query (SQL injection)",
@@ -2859,7 +2807,7 @@
   },
   {
     "id": "swift-userdefaults-secret",
-    "pattern": "UserDefaults.*set\\s*\\(.*password|secret|token|key",
+    "pattern": "UserDefaults.*set\\s*\\(.*(password|passwd|secret|token|api_?key)",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "secret stored in UserDefaults (plaintext — use Keychain)",
@@ -2909,7 +2857,7 @@
   },
   {
     "id": "swift-nslog-secret",
-    "pattern": "print\\s*\\(.*password|secret|token|key",
+    "pattern": "print\\s*\\(.*(password|passwd|secret|token|api_?key)",
     "severity": "medium",
     "cwe": "CWE-532",
     "message": "print statement with sensitive variable (log leak)",
@@ -2989,7 +2937,7 @@
   },
   {
     "id": "kt-shared-prefs-secret",
-    "pattern": "SharedPreferences.*putString\\s*\\(.*password|secret|token",
+    "pattern": "SharedPreferences.*putString\\s*\\(.*(password|passwd|secret|token|api_?key)",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "secret in SharedPreferences (plaintext — use EncryptedSharedPreferences)",
@@ -3049,7 +2997,7 @@
   },
   {
     "id": "kt-log-secret",
-    "pattern": "Log\\.(d|e|i|v|w)\\s*\\(.*password|secret|token",
+    "pattern": "Log\\.(d|e|i|v|w)\\s*\\(.*(password|passwd|secret|token|api_?key)",
     "severity": "medium",
     "cwe": "CWE-532",
     "message": "Logcat output with sensitive variable (log leak)",
@@ -3069,7 +3017,7 @@
   },
   {
     "id": "kt-clipboard-secret",
-    "pattern": "ClipboardManager.*setPrimaryClip\\s*\\(.*password|secret|token",
+    "pattern": "ClipboardManager.*setPrimaryClip\\s*\\(.*(password|passwd|secret|token|api_?key)",
     "severity": "medium",
     "cwe": "CWE-312",
     "message": "sensitive data copied to clipboard (accessible by other apps)",
@@ -3123,17 +3071,6 @@
     "severity": "low",
     "cwe": "CWE-400",
     "message": "express body parser without size limit (DoS via large payload)",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "express-no-helmet",
-    "pattern": "const\\s+app\\s*=\\s*express\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-693",
-    "message": "Express app — verify helmet is used for security headers",
     "langs": [
       "js",
       "ts"
@@ -3228,33 +3165,11 @@
     ]
   },
   {
-    "id": "express-session-no-store",
-    "pattern": "session\\s*\\(\\s*\\{[^}]*secret",
-    "severity": "low",
-    "cwe": "CWE-639",
-    "message": "express-session — verify store is set (default MemoryStore leaks in prod)",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
     "id": "express-csrf-disabled",
     "pattern": "csurf\\s*\\(\\s*\\{.*ignore\\s*:|csrf\\s*:\\s*false",
     "severity": "medium",
     "cwe": "CWE-352",
     "message": "CSRF middleware with ignored routes",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "express-rate-limit-none",
-    "pattern": "express-rate-limit",
-    "severity": "low",
-    "cwe": "CWE-770",
-    "message": "verify rate-limit is applied to auth routes (brute force protection)",
     "langs": [
       "js",
       "ts"
@@ -3290,32 +3205,6 @@
     "severity": "low",
     "cwe": "CWE-918",
     "message": "Next.js rewrites — verify destination URLs are not user-controlled (SSRF)",
-    "langs": [
-      "js",
-      "ts",
-      "tsx",
-      "jsx"
-    ]
-  },
-  {
-    "id": "nextjs-server-actions-no-auth",
-    "pattern": "use server",
-    "severity": "low",
-    "cwe": "CWE-306",
-    "message": "Next.js Server Actions — verify authentication is enforced",
-    "langs": [
-      "js",
-      "ts",
-      "tsx",
-      "jsx"
-    ]
-  },
-  {
-    "id": "nextjs-api-no-auth",
-    "pattern": "export\\s+async\\s+function\\s+(GET|POST|PUT|DELETE)",
-    "severity": "low",
-    "cwe": "CWE-306",
-    "message": "Next.js App Router API — verify authentication is enforced",
     "langs": [
       "js",
       "ts",
@@ -3423,17 +3312,6 @@
     "severity": "low",
     "cwe": "CWE-79",
     "message": "DomSanitizer usage — verify bypass methods are not called",
-    "langs": [
-      "ts",
-      "js"
-    ]
-  },
-  {
-    "id": "angular-http-no-interceptor",
-    "pattern": "HttpInterceptor|provideHttpClient",
-    "severity": "low",
-    "cwe": "CWE-306",
-    "message": "verify auth interceptor is configured (missing auth on API calls)",
     "langs": [
       "ts",
       "js"
@@ -3584,28 +3462,6 @@
     ]
   },
   {
-    "id": "koa-no-helmet",
-    "pattern": "const\\s+app\\s*=\\s*new\\s+Koa",
-    "severity": "low",
-    "cwe": "CWE-693",
-    "message": "Koa app — verify koa-helmet is used for security headers",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "hapi-no-auth",
-    "pattern": "server\\.route\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-306",
-    "message": "Hapi route — verify auth is configured (default is no auth)",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
     "id": "sails-csrf-false",
     "pattern": "csrf\\s*:\\s*false",
     "severity": "medium",
@@ -3713,17 +3569,6 @@
       "py",
       "js",
       "ts"
-    ]
-  },
-  {
-    "id": "gcp-cloudbuild-no-substitution",
-    "pattern": "_SUBSTITUTION|substitutions\\s*:",
-    "severity": "low",
-    "cwe": "CWE-94",
-    "message": "Cloud Build substitutions — verify user input is not injected into commands",
-    "langs": [
-      "yaml",
-      "terraform"
     ]
   },
   {
@@ -4213,17 +4058,6 @@
     ]
   },
   {
-    "id": "cfn-s3-no-encryption",
-    "pattern": "BucketEncryption|ServerSideEncryptionConfiguration",
-    "severity": "low",
-    "cwe": "CWE-311",
-    "message": "CloudFormation S3 — verify server-side encryption is configured",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "cfn-ec2-no-encryption",
     "pattern": "Encrypted\\s*:\\s*false",
     "severity": "medium",
@@ -4412,7 +4246,7 @@
   },
   {
     "id": "puppet-notify-secret",
-    "pattern": "notify\\s*\\{.*password|secret|token",
+    "pattern": "notify\\s*\\{.*(password|passwd|secret|token|api_?key)",
     "severity": "medium",
     "cwe": "CWE-532",
     "message": "Puppet notify with sensitive variable (log leak)",
@@ -4572,16 +4406,6 @@
     ]
   },
   {
-    "id": "helm-no-security-context",
-    "pattern": "securityContext\\s*:",
-    "severity": "low",
-    "cwe": "CWE-1188",
-    "message": "Helm chart — verify pod securityContext is set (restricts privileges)",
-    "langs": [
-      "yaml"
-    ]
-  },
-  {
     "id": "helm-privileged-true",
     "pattern": "privileged\\s*:\\s*true",
     "severity": "high",
@@ -4627,16 +4451,6 @@
     "severity": "medium",
     "cwe": "CWE-732",
     "message": "Helm chart hostPID (access to host process namespace)",
-    "langs": [
-      "yaml"
-    ]
-  },
-  {
-    "id": "helm-no-resource-limits",
-    "pattern": "resources\\s*:",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "Helm chart — verify resource limits are set (DoS protection)",
     "langs": [
       "yaml"
     ]
@@ -5065,18 +4879,6 @@
     ]
   },
   {
-    "id": "sqlite-no-encryption",
-    "pattern": "PRAGMA\\s+key|sqlcipher|SQLITE_HAS_CODEC",
-    "severity": "low",
-    "cwe": "CWE-311",
-    "message": "SQLite — verify encryption is enabled (PRAGMA key / SQLCipher)",
-    "langs": [
-      "py",
-      "js",
-      "ts"
-    ]
-  },
-  {
     "id": "sql-drop-table-user",
     "pattern": "DROP\\s+TABLE.*\\+|DROP\\s+TABLE.*\\$\\{|DROP\\s+TABLE.*%s",
     "severity": "high",
@@ -5332,7 +5134,7 @@
   },
   {
     "id": "oauth-no-pkce",
-    "pattern": "code_challenge.*[:=].*[\"\\x27][\"\\x27]|code_challenge_method.*[:=].*[\"\\x27]plain[\"\\x27]",
+    "pattern": "code_challenge.*[:=].*[\"'][\"']|code_challenge_method.*[:=].*[\"']plain[\"']",
     "severity": "medium",
     "cwe": "CWE-345",
     "message": "OAuth PKCE disabled or plain method (use S256)",
@@ -5344,7 +5146,7 @@
   },
   {
     "id": "oauth-token-in-url",
-    "pattern": "access_token\\s*=\\s*[^\\s\"\\x27]+.*redirect|location.*access_token|\\?.*access_token=",
+    "pattern": "access_token\\s*=\\s*[^\\s\"']+.*redirect|location.*access_token|\\?.*access_token=",
     "severity": "medium",
     "cwe": "CWE-200",
     "message": "OAuth access token in URL (logged by proxies/browsers — use header)",
@@ -5491,7 +5293,7 @@
   },
   {
     "id": "oidc-none-alg",
-    "pattern": "[\"\\x27]?alg[\"\\x27]?\\s*:\\s*[\"\\x27]none[\"\\x27]",
+    "pattern": "[\"']?alg[\"']?\\s*:\\s*[\"']none[\"']",
     "severity": "critical",
     "cwe": "CWE-345",
     "message": "OIDC id_token with alg:none (no signature — token forgery)",
@@ -5519,7 +5321,7 @@
   },
   {
     "id": "oidc-jwks-http",
-    "pattern": "[\"\\x27]?jwks_uri[\"\\x27]?\\s*[:=]\\s*[\"\\x27]http://",
+    "pattern": "[\"']?jwks_uri[\"']?\\s*[:=]\\s*[\"']http://",
     "severity": "medium",
     "cwe": "CWE-319",
     "message": "OIDC JWKS URI over HTTP (MITM can swap keys)",
@@ -5848,22 +5650,6 @@
     ]
   },
   {
-    "id": "password-no-rate-limit",
-    "pattern": "login.*route.*post|post.*login",
-    "severity": "low",
-    "cwe": "CWE-307",
-    "message": "login route — verify rate limiting is applied (brute force protection)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "rb",
-      "php",
-      "java",
-      "go"
-    ]
-  },
-  {
     "id": "password-min-length-low",
     "pattern": "minLength\\s*:\\s*[1-5]\\b|min.*length.*[1-5]\\b|MIN_LENGTH\\s*=\\s*[1-5]\\b",
     "severity": "low",
@@ -5920,18 +5706,6 @@
       "py",
       "java",
       "go"
-    ]
-  },
-  {
-    "id": "mfa-no-recovery-code",
-    "pattern": "recovery.*code|backup.*code",
-    "severity": "low",
-    "cwe": "CWE-308",
-    "message": "verify MFA recovery codes are provided (account recovery)",
-    "langs": [
-      "js",
-      "ts",
-      "py"
     ]
   },
   {
@@ -6220,72 +5994,6 @@
     ]
   },
   {
-    "id": "monitor-no-alert",
-    "pattern": "alertmanager|pagerduty|opsgenie",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "monitoring — verify alert rules are configured (not just collection)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "monitor-no-health-check",
-    "pattern": "healthcheck|health_check|liveness|readiness",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify health checks are configured (container orchestration)",
-    "langs": [
-      "yaml",
-      "dockerfile",
-      "json"
-    ]
-  },
-  {
-    "id": "monitor-no-metrics",
-    "pattern": "prometheus|grafana|datadog|newrelic",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify metrics collection is configured",
-    "langs": [
-      "yaml",
-      "json",
-      "go",
-      "py",
-      "java"
-    ]
-  },
-  {
-    "id": "monitor-log-no-rotation",
-    "pattern": "log.*rotate|logrotate|max_size|maxSize|maxSizeMB",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify log rotation is configured (disk exhaustion risk)",
-    "langs": [
-      "yaml",
-      "json",
-      "env",
-      "ini"
-    ]
-  },
-  {
-    "id": "monitor-no-tracing",
-    "pattern": "opentelemetry|jaeger|zipkin|otel",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify distributed tracing is configured",
-    "langs": [
-      "yaml",
-      "json",
-      "go",
-      "py",
-      "java",
-      "js",
-      "ts"
-    ]
-  },
-  {
     "id": "info-disclosure-version",
     "pattern": "Server:.*Apache|Server:.*nginx|Server:.*IIS|X-Powered-By:",
     "severity": "low",
@@ -6565,33 +6273,6 @@
     ]
   },
   {
-    "id": "log-console-only",
-    "pattern": "console\\.(log|info|warn|error|debug)",
-    "severity": "low",
-    "cwe": "CWE-532",
-    "message": "console logging only (verify structured logging for production)",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "log-no-pii-redaction",
-    "pattern": "redact|sanitize|mask.*log|scrub",
-    "severity": "low",
-    "cwe": "CWE-532",
-    "message": "verify PII redaction is configured in logging pipeline",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "log-elasticsearch-no-auth",
     "pattern": "elasticsearch.*host.*localhost|elastic.*url.*localhost",
     "severity": "low",
@@ -6612,18 +6293,6 @@
     "langs": [
       "yaml",
       "json"
-    ]
-  },
-  {
-    "id": "log-cloudwatch-no-encryption",
-    "pattern": "logGroup|log.*group",
-    "severity": "low",
-    "cwe": "CWE-311",
-    "message": "CloudWatch log group — verify KMS encryption is configured",
-    "langs": [
-      "yaml",
-      "json",
-      "terraform"
     ]
   },
   {
@@ -6841,23 +6510,6 @@
     ]
   },
   {
-    "id": "dos-regex-catastrophic",
-    "pattern": "\\(.*\\+.*\\+.*\\)|\\(.*\\*.*\\*.*\\)",
-    "severity": "medium",
-    "cwe": "CWE-1333",
-    "message": "catastrophic backtracking regex (ReDoS — nested quantifiers)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
     "id": "dos-unbounded-loop",
     "pattern": "while\\s*\\(\\s*true\\s*\\)|for\\s*\\(;;\\)|while\\s*1",
     "severity": "low",
@@ -6887,25 +6539,6 @@
       "ts",
       "java",
       "cs"
-    ]
-  },
-  {
-    "id": "dos-recursive-no-limit",
-    "pattern": "function.*\\(.*\\).*\\{|def.*\\(.*\\).*:",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "recursive function without depth limit (stack overflow DoS)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs",
-      "c",
-      "cpp"
     ]
   },
   {
@@ -6943,56 +6576,6 @@
     ]
   },
   {
-    "id": "dos-upload-no-limit",
-    "pattern": "upload.*max.*size|MAX_UPLOAD|file.*size.*limit",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify file upload size limit is configured (DoS via large uploads)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "dos-json-body-no-limit",
-    "pattern": "bodyParser.*limit|json.*limit|body.*limit",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify JSON body size limit is configured (DoS via large payload)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "dos-xml-no-limit",
-    "pattern": "XMLReader|DocumentBuilder|SAXParser|xml\\.etree",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "XML parser — verify entity expansion limit is set (DoS)",
-    "langs": [
-      "java",
-      "py",
-      "js",
-      "ts",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
     "id": "thread-pool-no-limit",
     "pattern": "newFixedThreadPool\\s*\\(\\s*[0-9]{3,}|ThreadPoolExecutor.*[0-9]{3,}",
     "severity": "low",
@@ -7001,27 +6584,6 @@
     "langs": [
       "java",
       "cs"
-    ]
-  },
-  {
-    "id": "thread-pool-no-rejection",
-    "pattern": "CallerRunsPolicy|AbortPolicy|DiscardPolicy",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "thread pool rejection policy — verify behavior is appropriate",
-    "langs": [
-      "java",
-      "cs"
-    ]
-  },
-  {
-    "id": "goroutine-no-limit",
-    "pattern": "go\\s+func\\s*\\(|go\\s+\\w+\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "goroutine spawned without limit (resource exhaustion — use worker pool)",
-    "langs": [
-      "go"
     ]
   },
   {
@@ -7043,22 +6605,6 @@
     "severity": "low",
     "cwe": "CWE-400",
     "message": "unbounded cache (memory exhaustion DoS)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "cache-no-eviction",
-    "pattern": "lru|lfu|evict|ttl|expire",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify cache eviction policy is configured (memory exhaustion)",
     "langs": [
       "js",
       "ts",
@@ -7123,65 +6669,6 @@
     ]
   },
   {
-    "id": "conn-no-close-on-error",
-    "pattern": "catch.*\\{|except.*:",
-    "severity": "low",
-    "cwe": "CWE-404",
-    "message": "error handler without closing resources (connection leak)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
-    "id": "file-handle-no-close",
-    "pattern": "open\\s*\\(\\s*[\"'][^\"']+[\"']\\s*\\)",
-    "severity": "low",
-    "cwe": "CWE-775",
-    "message": "file opened — verify it's closed in all paths (resource leak)",
-    "langs": [
-      "py",
-      "c",
-      "cpp",
-      "rb",
-      "php"
-    ]
-  },
-  {
-    "id": "socket-no-close",
-    "pattern": "socket\\s*\\(\\s*\\)|new\\s+Socket\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-404",
-    "message": "socket created — verify it's closed in all paths (resource leak)",
-    "langs": [
-      "c",
-      "cpp",
-      "java",
-      "py",
-      "go",
-      "js",
-      "ts",
-      "cs"
-    ]
-  },
-  {
-    "id": "stream-no-close",
-    "pattern": "new\\s+(FileInputStream|FileOutputStream|BufferedReader|BufferedWriter|InputStream|OutputStream)\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-404",
-    "message": "stream opened — verify it's closed in all paths (resource leak)",
-    "langs": [
-      "java",
-      "cs"
-    ]
-  },
-  {
     "id": "temp-file-no-delete",
     "pattern": "tempfile|tmpfile|createTempFile|mktemp",
     "severity": "low",
@@ -7198,17 +6685,6 @@
       "cs",
       "js",
       "ts"
-    ]
-  },
-  {
-    "id": "memory-alloc-no-check",
-    "pattern": "malloc\\s*\\(|calloc\\s*\\(",
-    "severity": "medium",
-    "cwe": "CWE-401",
-    "message": "malloc without NULL check (NULL deref on OOM)",
-    "langs": [
-      "c",
-      "cpp"
     ]
   },
   {
@@ -7242,22 +6718,6 @@
     "langs": [
       "c",
       "cpp"
-    ]
-  },
-  {
-    "id": "timeout-no-set",
-    "pattern": "fetch\\s*\\(|requests\\.get\\s*\\(|http\\.Get\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "HTTP request without timeout (DoS via slow response)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "go",
-      "java",
-      "rb",
-      "php"
     ]
   },
   {
@@ -7299,31 +6759,6 @@
     ]
   },
   {
-    "id": "backpressure-none",
-    "pattern": "stream.*pipe|pipe\\s*\\(|Readable|Writable",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "stream pipe — verify backpressure is handled (memory exhaustion)",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "rate-limit-global-none",
-    "pattern": "rateLimit.*global|rateLimit.*window",
-    "severity": "low",
-    "cwe": "CWE-770",
-    "message": "verify global rate limiting is configured (DoS protection)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "conn-timeout-server",
     "pattern": "server\\.listen|app\\.listen|createServer",
     "severity": "low",
@@ -7354,29 +6789,6 @@
       "rb",
       "php",
       "cs"
-    ]
-  },
-  {
-    "id": "validate-no-length-check",
-    "pattern": "req\\.(body|query|params)\\[",
-    "severity": "low",
-    "cwe": "CWE-20",
-    "message": "user input accessed without length validation (DoS / buffer overflow)",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "validate-no-regex",
-    "pattern": "test\\s*\\(.*req\\.|match\\s*\\(.*req\\.",
-    "severity": "low",
-    "cwe": "CWE-20",
-    "message": "verify regex validation is applied to user input",
-    "langs": [
-      "js",
-      "ts",
-      "py"
     ]
   },
   {
@@ -7525,23 +6937,6 @@
     ]
   },
   {
-    "id": "encode-url-no-escape",
-    "pattern": "encodeURIComponent|urlencode|escape\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-116",
-    "message": "verify URL encoding is applied to user input in URLs",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
     "id": "encode-css-no-escape",
     "pattern": "style\\s*=.*req\\.|css.*req\\.(body|query|params)",
     "severity": "medium",
@@ -7578,38 +6973,6 @@
       "ts",
       "jsx",
       "tsx"
-    ]
-  },
-  {
-    "id": "sanitize-no-bleach",
-    "pattern": "\\.html\\s*\\(|render\\s*\\(.*\\|safe",
-    "severity": "low",
-    "cwe": "CWE-79",
-    "message": "verify HTML sanitization (bleach/DOMPurify) is applied",
-    "langs": [
-      "py",
-      "js",
-      "ts",
-      "rb",
-      "php",
-      "java",
-      "go"
-    ]
-  },
-  {
-    "id": "sanitize-markdown-no-check",
-    "pattern": "markdown|marked\\s*\\(|renderMarkdown",
-    "severity": "low",
-    "cwe": "CWE-79",
-    "message": "markdown rendering — verify HTML is sanitized (XSS in markdown)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "rb",
-      "php",
-      "java",
-      "go"
     ]
   },
   {
@@ -7726,7 +7089,7 @@
   },
   {
     "id": "xss-style-injection",
-    "pattern": "<style.*expression|style\\s*=\\s*[\"\\x27].*expression\\(",
+    "pattern": "<style.*expression|style\\s*=\\s*[\"'].*expression\\(",
     "severity": "medium",
     "cwe": "CWE-79",
     "message": "style injection (CSS expression XSS in legacy IE)",
@@ -7842,40 +7205,6 @@
     ]
   },
   {
-    "id": "validate-file-upload-no-type",
-    "pattern": "upload|multer|formData.*file|multipart.*file",
-    "severity": "low",
-    "cwe": "CWE-434",
-    "message": "file upload — verify file type validation (unrestricted upload risk)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
-    "id": "validate-file-upload-no-scan",
-    "pattern": "upload|multer|formData.*file",
-    "severity": "low",
-    "cwe": "CWE-509",
-    "message": "file upload — verify malware scanning is configured",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
     "id": "validate-file-upload-exec",
     "pattern": "upload.*\\.(php|jsp|asp|exe|sh|py|rb)|allow.*\\.(php|jsp|asp)",
     "severity": "high",
@@ -7913,7 +7242,7 @@
   },
   {
     "id": "validate-file-upload-size",
-    "pattern": "maxFileSize.*[:=].*0|limit.*[:=].*0|no.*limit",
+    "pattern": "(maxFileSize|fileSize)\\s*[:=]\\s*(Infinity|0([^0-9]|$))",
     "severity": "medium",
     "cwe": "CWE-400",
     "message": "file upload with no size limit (DoS via large file)",
@@ -7982,69 +7311,11 @@
     ]
   },
   {
-    "id": "validate-no-schema",
-    "pattern": "validate\\s*\\(.*req\\.(body|query|params)|joi\\.|zod\\.|pydantic|validator",
-    "severity": "low",
-    "cwe": "CWE-20",
-    "message": "verify schema validation (joi/zod/pydantic) is applied to user input",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
     "id": "docker-user-root",
     "pattern": "USER\\s+root|USER\\s+0",
     "severity": "medium",
     "cwe": "CWE-250",
     "message": "Docker container runs as root (use non-root user)",
-    "langs": [
-      "dockerfile"
-    ]
-  },
-  {
-    "id": "docker-no-healthcheck",
-    "pattern": "HEALTHCHECK",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify HEALTHCHECK is configured (container orchestration)",
-    "langs": [
-      "dockerfile"
-    ]
-  },
-  {
-    "id": "docker-no-read-only",
-    "pattern": "read-only",
-    "severity": "low",
-    "cwe": "CWE-732",
-    "message": "verify read-only filesystem is configured (tampering risk)",
-    "langs": [
-      "dockerfile",
-      "yaml"
-    ]
-  },
-  {
-    "id": "docker-apt-no-clean",
-    "pattern": "apt-get\\s+install",
-    "severity": "low",
-    "cwe": "CWE-1023",
-    "message": "apt-get install without --no-install-recommends and rm -rf /var/lib/apt/lists/* (image bloat)",
-    "langs": [
-      "dockerfile"
-    ]
-  },
-  {
-    "id": "docker-apk-no-clean",
-    "pattern": "apk\\s+add",
-    "severity": "low",
-    "cwe": "CWE-1023",
-    "message": "apk add without --no-cache (image bloat)",
     "langs": [
       "dockerfile"
     ]
@@ -8067,30 +7338,6 @@
     "message": "secret in Dockerfile ENV/ARG (baked into image layers)",
     "langs": [
       "dockerfile"
-    ]
-  },
-  {
-    "id": "docker-no-cap-drop",
-    "pattern": "cap_drop|CapDrop",
-    "severity": "low",
-    "cwe": "CWE-732",
-    "message": "verify Linux capabilities are dropped (least privilege)",
-    "langs": [
-      "dockerfile",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "docker-no-security-opt",
-    "pattern": "security_opt|SecurityOpt",
-    "severity": "low",
-    "cwe": "CWE-732",
-    "message": "verify security_opt no-new-privileges is set",
-    "langs": [
-      "dockerfile",
-      "yaml",
-      "json"
     ]
   },
   {
@@ -8128,17 +7375,6 @@
     ]
   },
   {
-    "id": "k8s-no-security-context",
-    "pattern": "securityContext",
-    "severity": "low",
-    "cwe": "CWE-1188",
-    "message": "verify pod securityContext is set (restricts privileges)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "k8s-host-pid",
     "pattern": "hostPID\\s*:\\s*true",
     "severity": "medium",
@@ -8166,17 +7402,6 @@
     "severity": "medium",
     "cwe": "CWE-732",
     "message": "Kubernetes hostPath volume (access to host filesystem)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "k8s-no-resource-limits",
-    "pattern": "resources\\s*:",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify resource limits are set (DoS protection)",
     "langs": [
       "yaml",
       "json"
@@ -8227,55 +7452,11 @@
     ]
   },
   {
-    "id": "k8s-no-network-policy",
-    "pattern": "NetworkPolicy",
-    "severity": "low",
-    "cwe": "CWE-284",
-    "message": "verify NetworkPolicy is configured (default allow-all)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "k8s-no-pod-disruption-budget",
-    "pattern": "PodDisruptionBudget",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "verify PodDisruptionBudget is configured (availability)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "k8s-service-account-default",
     "pattern": "serviceAccountName\\s*:\\s*default|automountServiceAccountToken\\s*:\\s*true",
     "severity": "medium",
     "cwe": "CWE-732",
     "message": "Kubernetes default service account (excessive API access)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "k8s-no-liveness-probe",
-    "pattern": "livenessProbe",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify livenessProbe is configured (container orchestration)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "k8s-no-readiness-probe",
-    "pattern": "readinessProbe",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify readinessProbe is configured (traffic routing)",
     "langs": [
       "yaml",
       "json"
@@ -8305,34 +7486,10 @@
   },
   {
     "id": "lambda-env-secret",
-    "pattern": "(PASSWORD|SECRET|TOKEN|KEY)\\s*:\\s*[\"\\x27]?[A-Za-z0-9]",
+    "pattern": "(PASSWORD|SECRET|TOKEN|KEY)\\s*:\\s*[\"']?[A-Za-z0-9]",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "secret in Lambda environment variables (use Secrets Manager/SSM)",
-    "langs": [
-      "yaml",
-      "json",
-      "terraform"
-    ]
-  },
-  {
-    "id": "lambda-no-dead-letter",
-    "pattern": "DeadLetterConfig|dead_letter",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "verify Lambda dead letter queue is configured (message loss)",
-    "langs": [
-      "yaml",
-      "json",
-      "terraform"
-    ]
-  },
-  {
-    "id": "lambda-no-vpc",
-    "pattern": "VpcConfig",
-    "severity": "low",
-    "cwe": "CWE-284",
-    "message": "verify Lambda VPC config is set (network isolation)",
     "langs": [
       "yaml",
       "json",
@@ -8345,18 +7502,6 @@
     "severity": "medium",
     "cwe": "CWE-668",
     "message": "Lambda function publicly accessible",
-    "langs": [
-      "yaml",
-      "json",
-      "terraform"
-    ]
-  },
-  {
-    "id": "lambda-no-concurrency-limit",
-    "pattern": "ReservedConcurrentExecutions",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify Lambda concurrency limit is set (DoS via cost)",
     "langs": [
       "yaml",
       "json",
@@ -8415,36 +7560,6 @@
     ]
   },
   {
-    "id": "serverless-no-auth",
-    "pattern": "handler\\s*=|def\\s+handler",
-    "severity": "low",
-    "cwe": "CWE-306",
-    "message": "serverless handler — verify authentication is enforced",
-    "langs": [
-      "py",
-      "js",
-      "ts",
-      "java",
-      "go",
-      "rb"
-    ]
-  },
-  {
-    "id": "serverless-no-error-handling",
-    "pattern": "try.*except|catch.*\\{",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "verify error handling in serverless function (silent failures)",
-    "langs": [
-      "py",
-      "js",
-      "ts",
-      "java",
-      "go",
-      "rb"
-    ]
-  },
-  {
     "id": "serverless-cold-start-secret",
     "pattern": "global.*secret|global.*password|global.*token",
     "severity": "medium",
@@ -8475,50 +7590,6 @@
     ]
   },
   {
-    "id": "serverless-no-log-retention",
-    "pattern": "LogRetention|logRetentionInDays",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify CloudWatch log retention is set (cost / storage DoS)",
-    "langs": [
-      "yaml",
-      "json",
-      "terraform"
-    ]
-  },
-  {
-    "id": "gateway-no-auth",
-    "pattern": "route\\s*\\(|proxy\\s*\\(",
-    "severity": "medium",
-    "cwe": "CWE-306",
-    "message": "gateway route without auth (verify authentication is enforced)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "gateway-no-rate-limit",
-    "pattern": "rateLimit|rate_limit|throttle",
-    "severity": "low",
-    "cwe": "CWE-770",
-    "message": "verify rate limiting is configured at gateway (DoS protection)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "gateway-no-cors-restrict",
     "pattern": "cors\\s*:\\s*\\{\\s*origin\\s*:\\s*[\"']\\*[\"']|Access-Control-Allow-Origin.*\\*",
     "severity": "medium",
@@ -8540,22 +7611,6 @@
     "severity": "medium",
     "cwe": "CWE-319",
     "message": "gateway on HTTP only (cleartext traffic)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "gateway-no-request-size-limit",
-    "pattern": "bodyLimit|maxBodySize|content_length",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify request size limit at gateway (DoS via large payload)",
     "langs": [
       "js",
       "ts",
@@ -8660,93 +7715,8 @@
     ]
   },
   {
-    "id": "grpc-no-max-msg-size",
-    "pattern": "MaxRecvMsgSize|maxMessageSize",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify gRPC max message size is set (DoS via large messages)",
-    "langs": [
-      "go",
-      "java",
-      "py",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "rest-no-input-validation",
-    "pattern": "@RequestMapping|@GetMapping|@PostMapping|app\\.(get|post|put|delete)\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-20",
-    "message": "REST endpoint — verify input validation is applied",
-    "langs": [
-      "java",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
-    "id": "rest-no-idempotency",
-    "pattern": "@PostMapping|app\\.post\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-1284",
-    "message": "POST endpoint — verify idempotency key for safe retries",
-    "langs": [
-      "java",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
-    "id": "rest-versioning-none",
-    "pattern": "/api/|/v[0-9]+/",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "verify API versioning is configured (breaking change risk)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "rest-no-pagination",
-    "pattern": "findAll|list_all|get_all|select\\s*\\*",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "unbounded query (DoS — verify pagination is enforced)",
-    "langs": [
-      "java",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "rb",
-      "php",
-      "cs",
-      "sql"
-    ]
-  },
-  {
     "id": "rest-mass-assignment",
-    "pattern": "req\\.body|@RequestBody|request\\.POST",
+    "pattern": "(create|update|insert|insertOne|updateOne|findByIdAndUpdate|Object\\.assign)\\s*\\([^)]*req\\.body\\s*[,)}]",
     "severity": "medium",
     "cwe": "CWE-915",
     "message": "whole request body bound to model (mass assignment — whitelist fields)",
@@ -8762,107 +7732,12 @@
     ]
   },
   {
-    "id": "graphql-no-auth",
-    "pattern": "graphql\\s*[:=]|/graphql",
-    "severity": "low",
-    "cwe": "CWE-306",
-    "message": "GraphQL endpoint — verify auth middleware is applied",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "graphql-batch-no-limit",
-    "pattern": "batch|batching|maxQueries",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify GraphQL batch query limit (DoS via batched queries)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "graphql-mutation-no-auth",
-    "pattern": "Mutation\\s*[:=]|type\\s+Mutation",
-    "severity": "medium",
-    "cwe": "CWE-306",
-    "message": "GraphQL Mutation — verify auth is enforced",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go"
-    ]
-  },
-  {
-    "id": "service-mesh-no-mtls",
-    "pattern": "mtls|mTLS|peerAuthentication",
-    "severity": "low",
-    "cwe": "CWE-319",
-    "message": "verify mTLS is enabled in service mesh (cleartext inter-service)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "service-mesh-no-authorization",
-    "pattern": "AuthorizationPolicy|RequestAuthentication",
-    "severity": "low",
-    "cwe": "CWE-862",
-    "message": "verify Istio AuthorizationPolicy is configured (default allow-all)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "service-mesh-permissive-mtls",
     "pattern": "mode\\s*:\\s*PERMISSIVE|mtls.*PERMISSIVE",
     "severity": "medium",
     "cwe": "CWE-319",
     "message": "Istio permissive mTLS (allows plaintext — use STRICT)",
     "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "service-mesh-no-strict-gateway",
-    "pattern": "tls.*mode|httpsRedirect",
-    "severity": "low",
-    "cwe": "CWE-319",
-    "message": "verify Istio Gateway TLS is strict (no plaintext)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "circuit-breaker-none",
-    "pattern": "circuitBreaker|circuit_breaker|hystrix|resilience4j",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "verify circuit breaker is configured (cascading failure)",
-    "langs": [
-      "java",
-      "js",
-      "ts",
-      "py",
-      "go",
       "yaml",
       "json"
     ]
@@ -8900,34 +7775,6 @@
     ]
   },
   {
-    "id": "bulkhead-none",
-    "pattern": "bulkhead|Bulkhead",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "verify bulkhead pattern is configured (resource isolation)",
-    "langs": [
-      "java",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "service-discovery-no-auth",
-    "pattern": "eureka|consul|zookeeper",
-    "severity": "low",
-    "cwe": "CWE-306",
-    "message": "service discovery — verify auth is configured (rogue service registration)",
-    "langs": [
-      "yaml",
-      "json",
-      "java"
-    ]
-  },
-  {
     "id": "service-registry-public",
     "pattern": "eureka.*public|consul.*public|registry.*public",
     "severity": "medium",
@@ -8952,45 +7799,11 @@
     ]
   },
   {
-    "id": "message-queue-no-auth",
-    "pattern": "rabbitmq|amqp|kafka|sqs|pubsub",
-    "severity": "low",
-    "cwe": "CWE-306",
-    "message": "message queue — verify auth is configured",
-    "langs": [
-      "yaml",
-      "json",
-      "py",
-      "java",
-      "js",
-      "ts",
-      "go",
-      "rb"
-    ]
-  },
-  {
     "id": "message-queue-no-encryption",
     "pattern": "amqp://|kafka.*plaintext|sqs.*https",
     "severity": "medium",
     "cwe": "CWE-319",
     "message": "message queue without encryption (cleartext messages)",
-    "langs": [
-      "yaml",
-      "json",
-      "py",
-      "java",
-      "js",
-      "ts",
-      "go",
-      "rb"
-    ]
-  },
-  {
-    "id": "message-queue-no-dlq",
-    "pattern": "deadLetter|dlq|dead_letter",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "verify dead letter queue is configured (message loss)",
     "langs": [
       "yaml",
       "json",
@@ -9015,87 +7828,6 @@
       "ts",
       "go",
       "rb"
-    ]
-  },
-  {
-    "id": "distributed-tracing-no-sampling",
-    "pattern": "sampler|sampling.*rate|trace.*sample",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify distributed tracing sampling is configured",
-    "langs": [
-      "yaml",
-      "json",
-      "java",
-      "go",
-      "py",
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "distributed-lock-no-timeout",
-    "pattern": "lock\\s*\\(|acquire\\s*\\(|setnx|redlock",
-    "severity": "low",
-    "cwe": "CWE-667",
-    "message": "distributed lock — verify timeout is set (deadlock)",
-    "langs": [
-      "py",
-      "java",
-      "js",
-      "ts",
-      "go",
-      "rb",
-      "cs"
-    ]
-  },
-  {
-    "id": "distributed-tx-no-recovery",
-    "pattern": "saga|two.*phase|2pc|distributed.*transaction",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "distributed transaction — verify recovery/compensation is configured",
-    "langs": [
-      "java",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "idempotency-no-key",
-    "pattern": "idempotency|idempotent",
-    "severity": "low",
-    "cwe": "CWE-1284",
-    "message": "verify idempotency key is used for retries (duplicate charges/risk)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
-    "id": "saga-no-compensation",
-    "pattern": "compensate|compensation|rollback",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "saga pattern — verify compensation is implemented",
-    "langs": [
-      "java",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "yaml",
-      "json"
     ]
   },
   {
@@ -9530,7 +8262,7 @@
   },
   {
     "id": "secret-mongodb-uri",
-    "pattern": "mongodb(\\+srv)?://[^ \"\\x27]+:[^ \"\\x27]+@",
+    "pattern": "mongodb(\\+srv)?://[^ \"']+:[^ \"']+@",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "MongoDB connection string with credentials",
@@ -9550,7 +8282,7 @@
   },
   {
     "id": "secret-postgres-uri",
-    "pattern": "(postgresql|postgres)://[^ \"\\x27]+:[^ \"\\x27]+@",
+    "pattern": "(postgresql|postgres)://[^ \"']+:[^ \"']+@",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "PostgreSQL connection string with credentials",
@@ -9570,7 +8302,7 @@
   },
   {
     "id": "secret-mysql-uri",
-    "pattern": "mysql://[^ \"\\x27]+:[^ \"\\x27]+@",
+    "pattern": "mysql://[^ \"']+:[^ \"']+@",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "MySQL connection string with credentials",
@@ -9590,7 +8322,7 @@
   },
   {
     "id": "secret-redis-uri",
-    "pattern": "redis://[^ \"\\x27]+:[^ \"\\x27]+@",
+    "pattern": "redis://[^ \"']+:[^ \"']+@",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "Redis connection string with credentials",
@@ -9610,7 +8342,7 @@
   },
   {
     "id": "secret-amqp-uri",
-    "pattern": "amqp://[^ \"\\x27]+:[^ \"\\x27]+@",
+    "pattern": "amqp://[^ \"']+:[^ \"']+@",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "AMQP/RabbitMQ connection string with credentials",
@@ -9630,7 +8362,7 @@
   },
   {
     "id": "secret-generic-api-key",
-    "pattern": "api[_-]?key\\s*[:=]\\s*[\"\\x27]?[A-Za-z0-9]{20,}[\"\\x27]?",
+    "pattern": "api[_-]?key\\s*[:=]\\s*[\"']?[A-Za-z0-9]{20,}[\"']?",
     "severity": "medium",
     "cwe": "CWE-798",
     "message": "generic API key in source",
@@ -9650,7 +8382,7 @@
   },
   {
     "id": "secret-generic-password",
-    "pattern": "(password|passwd|pwd)\\s*[:=]\\s*[\"\\x27][^\"\\x27]{4,}[\"\\x27]",
+    "pattern": "(password|passwd|pwd)\\s*[:=]\\s*[\"'][^\"']{4,}[\"']",
     "severity": "medium",
     "cwe": "CWE-798",
     "message": "generic password in source",
@@ -9670,7 +8402,7 @@
   },
   {
     "id": "secret-generic-secret",
-    "pattern": "(secret|client_secret)\\s*[:=]\\s*[\"\\x27][A-Za-z0-9]{16,}[\"\\x27]",
+    "pattern": "(secret|client_secret)\\s*[:=]\\s*[\"'][A-Za-z0-9]{16,}[\"']",
     "severity": "medium",
     "cwe": "CWE-798",
     "message": "generic secret in source",
@@ -9690,7 +8422,7 @@
   },
   {
     "id": "secret-generic-token",
-    "pattern": "(token|access_token|auth_token)\\s*[:=]\\s*[\"\\x27]?[A-Za-z0-9]{20,}[\"\\x27]?",
+    "pattern": "(token|access_token|auth_token)\\s*[:=]\\s*[\"']?[A-Za-z0-9]{20,}[\"']?",
     "severity": "medium",
     "cwe": "CWE-798",
     "message": "generic token in source",
@@ -9706,22 +8438,6 @@
       "env",
       "yaml",
       "json"
-    ]
-  },
-  {
-    "id": "secret-dotenv-committed",
-    "pattern": "\\.env",
-    "severity": "low",
-    "cwe": "CWE-540",
-    "message": ".env file reference (verify .env is in .gitignore)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "yaml",
-      "json",
-      "md",
-      "sh"
     ]
   },
   {
@@ -9825,7 +8541,7 @@
   },
   {
     "id": "secret-aws-secret-key",
-    "pattern": "aws_secret_access_key|AWS_SECRET_ACCESS_KEY.*[:=]\\s*[\"\\x27][A-Za-z0-9/+=]{40}[\"\\x27]",
+    "pattern": "aws_secret_access_key|AWS_SECRET_ACCESS_KEY.*[:=]\\s*[\"'][A-Za-z0-9/+=]{40}[\"']",
     "severity": "critical",
     "cwe": "CWE-798",
     "message": "AWS secret access key in source",
@@ -10418,7 +9134,7 @@
   },
   {
     "id": "crypto-hmac-short-key",
-    "pattern": "hmac.*new\\s*\\(\\s*[\"\\x27].{1,15}[\"\\x27]|HMAC.*key.*[:=].*[\"\\x27].{1,15}[\"\\x27]",
+    "pattern": "hmac.*new\\s*\\(\\s*[\"'].{1,15}[\"']|HMAC.*key.*[:=].*[\"'].{1,15}[\"']",
     "severity": "medium",
     "cwe": "CWE-326",
     "message": "HMAC with short key (< 16 bytes — use >= 32 bytes)",
@@ -10485,25 +9201,6 @@
       "js",
       "ts",
       "go"
-    ]
-  },
-  {
-    "id": "crypto-kdf-none",
-    "pattern": "encrypt\\s*\\(|cipher\\s*\\(|createCipher",
-    "severity": "low",
-    "cwe": "CWE-916",
-    "message": "encryption with raw key (verify KDF/scrypt/argon2 is used for passwords)",
-    "langs": [
-      "py",
-      "java",
-      "js",
-      "ts",
-      "go",
-      "rb",
-      "php",
-      "cs",
-      "c",
-      "cpp"
     ]
   },
   {
@@ -10595,7 +9292,7 @@
   },
   {
     "id": "crypto-iv-reuse",
-    "pattern": "iv\\s*[:=]\\s*[\"\\x27]0|nonce\\s*[:=]\\s*[\"\\x27]0|IV\\s*[:=]\\s*[\"\\x27]0",
+    "pattern": "iv\\s*[:=]\\s*[\"']0|nonce\\s*[:=]\\s*[\"']0|IV\\s*[:=]\\s*[\"']0",
     "severity": "high",
     "cwe": "CWE-329",
     "message": "IV/nonce set to zero or constant (key reuse attack)",
@@ -10614,7 +9311,7 @@
   },
   {
     "id": "crypto-iv-hardcoded",
-    "pattern": "iv\\s*[:=]\\s*[\"\\x27][A-Za-z0-9]{16,}[\"\\x27]|IV\\s*[:=]\\s*[\"\\x27][A-Za-z0-9]{16,}[\"\\x27]",
+    "pattern": "iv\\s*[:=]\\s*[\"'][A-Za-z0-9]{16,}[\"']|IV\\s*[:=]\\s*[\"'][A-Za-z0-9]{16,}[\"']",
     "severity": "high",
     "cwe": "CWE-329",
     "message": "hardcoded IV (must be random per encryption — reuse breaks security)",
@@ -10633,7 +9330,7 @@
   },
   {
     "id": "crypto-key-hardcoded",
-    "pattern": "key\\s*[:=]\\s*[\"\\x27][A-Za-z0-9]{16,}[\"\\x27]|KEY\\s*[:=]\\s*[\"\\x27][A-Za-z0-9]{16,}[\"\\x27]",
+    "pattern": "key\\s*[:=]\\s*[\"'][A-Za-z0-9]{16,}[\"']|KEY\\s*[:=]\\s*[\"'][A-Za-z0-9]{16,}[\"']",
     "severity": "high",
     "cwe": "CWE-321",
     "message": "hardcoded encryption key (use KMS/HSM or derive from password)",
@@ -10768,7 +9465,7 @@
   },
   {
     "id": "injection-cmd-backticks",
-    "pattern": "`.*\\$\\{|`.*req\\.",
+    "pattern": "(exec|execSync|spawn|spawnSync)\\s*\\(\\s*`[^`]*\\$\\{",
     "severity": "high",
     "cwe": "CWE-78",
     "message": "command injection via backticks/template literals with user input",
@@ -11043,27 +9740,8 @@
     ]
   },
   {
-    "id": "csrf-no-token",
-    "pattern": "csrf|_token|authenticity_token",
-    "severity": "low",
-    "cwe": "CWE-352",
-    "message": "verify CSRF token is used for state-changing requests",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs",
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "csrf-no-samesite",
-    "pattern": "sameSite.*None|sameSite.*[:=].*[\"\\x27]None[\"\\x27]",
+    "pattern": "sameSite.*None|sameSite.*[:=].*[\"']None[\"']",
     "severity": "medium",
     "cwe": "CWE-1275",
     "message": "cookie SameSite=None (CSRF risk — use Lax/Strict)",
@@ -11088,23 +9766,6 @@
       "js",
       "ts",
       "py"
-    ]
-  },
-  {
-    "id": "csrf-no-check-origin",
-    "pattern": "Origin.*check|SameOrigin|origin.*verify|csrf",
-    "severity": "low",
-    "cwe": "CWE-352",
-    "message": "verify Origin/Referer check for CSRF protection",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
     ]
   },
   {
@@ -11576,7 +10237,7 @@
   },
   {
     "id": "iac-tf-public-s3",
-    "pattern": "acl\\s*=\\s*[\"\\x27]public-read|acl\\s*=\\s*[\"\\x27]public-read-write",
+    "pattern": "acl\\s*=\\s*[\"']public-read|acl\\s*=\\s*[\"']public-read-write",
     "severity": "high",
     "cwe": "CWE-668",
     "message": "Terraform S3 bucket public ACL",
@@ -11587,32 +10248,8 @@
     ]
   },
   {
-    "id": "iac-tf-no-versioning",
-    "pattern": "versioning\\s*\\{|versioning_enabled\\s*=\\s*false",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "Terraform S3 bucket without versioning (data loss)",
-    "langs": [
-      "terraform",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "iac-tf-no-logging",
-    "pattern": "logging\\s*\\{|log_enabled\\s*=\\s*false",
-    "severity": "low",
-    "cwe": "CWE-778",
-    "message": "Terraform resource without logging (audit trail)",
-    "langs": [
-      "terraform",
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "iac-tf-iam-wildcard",
-    "pattern": "action\\s*=\\s*[\"\\x27]\\*[\"\\x27]|resource\\s*=\\s*[\"\\x27]\\*[\"\\x27]|Action\\s*=\\s*[\"\\x27]\\*[\"\\x27]|Resource\\s*=\\s*[\"\\x27]\\*[\"\\x27]",
+    "pattern": "action\\s*=\\s*[\"']\\*[\"']|resource\\s*=\\s*[\"']\\*[\"']|Action\\s*=\\s*[\"']\\*[\"']|Resource\\s*=\\s*[\"']\\*[\"']",
     "severity": "high",
     "cwe": "CWE-732",
     "message": "Terraform IAM policy with wildcard (overly permissive)",
@@ -11624,7 +10261,7 @@
   },
   {
     "id": "iac-tf-secrets-plain",
-    "pattern": "(password|secret|token|api_key)\\s*=\\s*[\"\\x27][^\"\\x27]{4,}[\"\\x27]",
+    "pattern": "(password|secret|token|api_key)\\s*=\\s*[\"'][^\"']{4,}[\"']",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "Terraform secret in plaintext (use vault/secrets manager)",
@@ -11636,7 +10273,7 @@
   },
   {
     "id": "iac-tf-sg-wide-open",
-    "pattern": "cidr_blocks\\s*=\\s*\\[\\s*[\"\\x27]0\\.0\\.0\\.0/0[\"\\x27]",
+    "pattern": "cidr_blocks\\s*=\\s*\\[\\s*[\"']0\\.0\\.0\\.0/0[\"']",
     "severity": "high",
     "cwe": "CWE-668",
     "message": "Terraform security group open to 0.0.0.0/0",
@@ -11694,17 +10331,6 @@
     ]
   },
   {
-    "id": "iac-helm-no-security-context",
-    "pattern": "securityContext",
-    "severity": "low",
-    "cwe": "CWE-1188",
-    "message": "verify Helm chart pod securityContext is set",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "iac-helm-run-as-root",
     "pattern": "runAsUser\\s*:\\s*0|runAsNonRoot\\s*:\\s*false",
     "severity": "medium",
@@ -11717,43 +10343,10 @@
   },
   {
     "id": "iac-helm-image-latest",
-    "pattern": "image\\s*:\\s*[\"\\x27]?[a-zA-Z0-9./_-]+:latest",
+    "pattern": "image\\s*:\\s*[\"']?[a-zA-Z0-9./_-]+:latest",
     "severity": "low",
     "cwe": "CWE-1104",
     "message": "Helm chart image :latest (non-reproducible — pin digest)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "iac-helm-no-resources",
-    "pattern": "resources\\s*:",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify Helm chart resource limits are set",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "iac-helm-no-probes",
-    "pattern": "livenessProbe|readinessProbe",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify Helm chart liveness/readiness probes are set",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "iac-helm-no-network-policy",
-    "pattern": "NetworkPolicy",
-    "severity": "low",
-    "cwe": "CWE-284",
-    "message": "verify Helm chart NetworkPolicy is configured",
     "langs": [
       "yaml",
       "json"
@@ -11776,17 +10369,6 @@
     "severity": "high",
     "cwe": "CWE-863",
     "message": "pull_request_target event (runs with secrets — PR code injection)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "ci-no-permissions",
-    "pattern": "permissions\\s*:",
-    "severity": "low",
-    "cwe": "CWE-732",
-    "message": "verify GitHub Actions permissions are set (least privilege)",
     "langs": [
       "yaml",
       "json"
@@ -11840,17 +10422,6 @@
     ]
   },
   {
-    "id": "ci-no-artifact-retention",
-    "pattern": "retention-days|retention_days",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify artifact retention is set (storage cost/leak)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "ci-debug-enabled",
     "pattern": "ACTIONS_STEP_DEBUG|RUNNER_DEBUG|debug\\s*:\\s*true",
     "severity": "medium",
@@ -11876,41 +10447,6 @@
     ]
   },
   {
-    "id": "deploy-no-rollback",
-    "pattern": "rollback|Rollback|ROLLBACK",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "verify deployment rollback is configured",
-    "langs": [
-      "yaml",
-      "json",
-      "sh"
-    ]
-  },
-  {
-    "id": "deploy-no-health-check",
-    "pattern": "health.*check|healthcheck|readiness",
-    "severity": "low",
-    "cwe": "CWE-1060",
-    "message": "verify deployment health check is configured",
-    "langs": [
-      "yaml",
-      "json",
-      "sh"
-    ]
-  },
-  {
-    "id": "deploy-no-canary",
-    "pattern": "canary|blue.*green|rolling",
-    "severity": "low",
-    "cwe": "CWE-755",
-    "message": "verify deployment strategy is configured (canary/blue-green)",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "deploy-auto-deploy-main",
     "pattern": "push.*branches.*main|push.*master",
     "severity": "medium",
@@ -11919,74 +10455,6 @@
     "langs": [
       "yaml",
       "json"
-    ]
-  },
-  {
-    "id": "deploy-no-approval",
-    "pattern": "environment\\s*:|approval|manual.*deploy",
-    "severity": "low",
-    "cwe": "CWE-863",
-    "message": "verify deployment approval is required for production",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "dep-no-lock-file",
-    "pattern": "package-lock|yarn\\.lock|Pipfile\\.lock|poetry\\.lock|Cargo\\.lock|go\\.sum|Gemfile\\.lock",
-    "severity": "low",
-    "cwe": "CWE-1357",
-    "message": "dependency lock file reference (verify it's committed)",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "go",
-      "rb",
-      "json",
-      "yaml",
-      "md"
-    ]
-  },
-  {
-    "id": "dep-version-range",
-    "pattern": "[\"\\x27][~^]?[0-9]+\\.[0-9]+\\.[0-9]+[\"\\x27]|[~^][0-9]+\\.[0-9]+",
-    "severity": "low",
-    "cwe": "CWE-1357",
-    "message": "dependency with version range (verify lock file pins it)",
-    "langs": [
-      "json",
-      "js",
-      "ts",
-      "py",
-      "rb",
-      "go",
-      "java"
-    ]
-  },
-  {
-    "id": "dep-no-audit",
-    "pattern": "npm audit|audit-ci|safety|pip-audit|cargo audit",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "verify dependency audit is configured in CI",
-    "langs": [
-      "yaml",
-      "json",
-      "sh"
-    ]
-  },
-  {
-    "id": "dep-no-sbom",
-    "pattern": "sbom|SBOM|cyclonedx|spdx",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "verify SBOM generation is configured (supply chain)",
-    "langs": [
-      "yaml",
-      "json",
-      "sh"
     ]
   },
   {
@@ -12007,7 +10475,7 @@
   },
   {
     "id": "dep-git-dep",
-    "pattern": "[\"\\x27]git\\+https?://|[\"\\x27]github:[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+",
+    "pattern": "[\"']git\\+https?://|[\"']github:[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+",
     "severity": "medium",
     "cwe": "CWE-494",
     "message": "git dependency (no checksum — supply chain risk)",
@@ -12036,19 +10504,8 @@
     ]
   },
   {
-    "id": "dep-no-renovate",
-    "pattern": "renovate|dependabot",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "verify dependency update automation is configured",
-    "langs": [
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "config-secret-plain",
-    "pattern": "(password|secret|token|api_key|apikey)\\s*[:=]\\s*[\"\\x27][^\"\\x27]{4,}[\"\\x27]",
+    "pattern": "(password|secret|token|api_key|apikey)\\s*[:=]\\s*[\"'][^\"']{4,}[\"']",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "secret in config file (use env vars or secrets manager)",
@@ -12116,85 +10573,6 @@
     ]
   },
   {
-    "id": "config-no-hsts",
-    "pattern": "Strict-Transport-Security|HSTS",
-    "severity": "low",
-    "cwe": "CWE-319",
-    "message": "verify HSTS is configured (TLS downgrade protection)",
-    "langs": [
-      "yaml",
-      "json",
-      "properties",
-      "ini",
-      "env",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "java"
-    ]
-  },
-  {
-    "id": "config-no-csp",
-    "pattern": "Content-Security-Policy|CSP",
-    "severity": "low",
-    "cwe": "CWE-79",
-    "message": "verify Content-Security-Policy is configured (XSS mitigation)",
-    "langs": [
-      "yaml",
-      "json",
-      "properties",
-      "ini",
-      "env",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "java",
-      "html"
-    ]
-  },
-  {
-    "id": "config-no-x-frame",
-    "pattern": "X-Frame-Options|frame-ancestors",
-    "severity": "low",
-    "cwe": "CWE-1021",
-    "message": "verify X-Frame-Options/CSP frame-ancestors is set (clickjacking)",
-    "langs": [
-      "yaml",
-      "json",
-      "properties",
-      "ini",
-      "env",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "java",
-      "html"
-    ]
-  },
-  {
-    "id": "config-no-x-content",
-    "pattern": "X-Content-Type-Options",
-    "severity": "low",
-    "cwe": "CWE-79",
-    "message": "verify X-Content-Type-Options nosniff is set (MIME sniffing XSS)",
-    "langs": [
-      "yaml",
-      "json",
-      "properties",
-      "ini",
-      "env",
-      "js",
-      "ts",
-      "py",
-      "go",
-      "java",
-      "html"
-    ]
-  },
-  {
     "id": "config-csp-unsafe-inline",
     "pattern": "unsafe-inline|unsafe-eval",
     "severity": "medium",
@@ -12224,99 +10602,11 @@
     ]
   },
   {
-    "id": "build-no-reproducible",
-    "pattern": "reproducible|SOURCE_DATE_EPOCH",
-    "severity": "low",
-    "cwe": "CWE-400",
-    "message": "verify reproducible builds are configured (supply chain)",
-    "langs": [
-      "yaml",
-      "json",
-      "sh",
-      "dockerfile"
-    ]
-  },
-  {
-    "id": "build-no-sbom",
-    "pattern": "sbom|SBOM|cyclonedx|spdx",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "verify SBOM is generated during build (supply chain)",
-    "langs": [
-      "yaml",
-      "json",
-      "sh",
-      "dockerfile"
-    ]
-  },
-  {
-    "id": "build-no-signing",
-    "pattern": "cosign|sigstore|gpg.*sign|signing",
-    "severity": "low",
-    "cwe": "CWE-345",
-    "message": "verify build artifact signing is configured (supply chain)",
-    "langs": [
-      "yaml",
-      "json",
-      "sh",
-      "dockerfile"
-    ]
-  },
-  {
-    "id": "build-no-sast",
-    "pattern": "sast|SAST|sonar|codeql|semgrep",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "verify SAST (static analysis) is configured in build",
-    "langs": [
-      "yaml",
-      "json",
-      "sh"
-    ]
-  },
-  {
-    "id": "build-no-dependency-scan",
-    "pattern": "dependency.*scan|trivy|snyk|grype",
-    "severity": "low",
-    "cwe": "CWE-1104",
-    "message": "verify dependency scanning is configured in build",
-    "langs": [
-      "yaml",
-      "json",
-      "sh"
-    ]
-  },
-  {
-    "id": "build-no-secret-scan",
-    "pattern": "gitleaks|trufflehog|secret.*scan",
-    "severity": "low",
-    "cwe": "CWE-798",
-    "message": "verify secret scanning is configured in build",
-    "langs": [
-      "yaml",
-      "json",
-      "sh"
-    ]
-  },
-  {
     "id": "nginx-server-tokens",
     "pattern": "server_tokens",
     "severity": "low",
     "cwe": "CWE-200",
     "message": "verify server_tokens is off (version leak)",
-    "langs": [
-      "conf",
-      "ini",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "nginx-no-ssl-config",
-    "pattern": "ssl_protocols|ssl_ciphers",
-    "severity": "low",
-    "cwe": "CWE-326",
-    "message": "verify nginx SSL protocols/ciphers are configured",
     "langs": [
       "conf",
       "ini",
@@ -12343,19 +10633,6 @@
     "severity": "low",
     "cwe": "CWE-200",
     "message": "Apache ServerTokens Full (version leak — use Prod)",
-    "langs": [
-      "conf",
-      "ini",
-      "yaml",
-      "json"
-    ]
-  },
-  {
-    "id": "apache-no-ssl-config",
-    "pattern": "SSLEngine|SSLCipherSuite",
-    "severity": "low",
-    "cwe": "CWE-326",
-    "message": "verify Apache SSL is configured",
     "langs": [
       "conf",
       "ini",
@@ -12581,70 +10858,6 @@
     ]
   },
   {
-    "id": "misc-no-input-sanitization",
-    "pattern": "req\\.(body|query|params|headers)",
-    "severity": "low",
-    "cwe": "CWE-20",
-    "message": "user input accessed — verify sanitization is applied",
-    "langs": [
-      "js",
-      "ts"
-    ]
-  },
-  {
-    "id": "misc-no-output-encoding",
-    "pattern": "res\\.(json|send|write)\\s*\\(",
-    "severity": "low",
-    "cwe": "CWE-116",
-    "message": "output to client — verify encoding/escaping is applied",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
-    "id": "misc-no-access-control",
-    "pattern": "req\\.(user|session|auth)",
-    "severity": "low",
-    "cwe": "CWE-862",
-    "message": "verify access control is enforced for this request",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs"
-    ]
-  },
-  {
-    "id": "misc-no-audit-log",
-    "pattern": "audit.*log|log.*audit",
-    "severity": "low",
-    "cwe": "CWE-778",
-    "message": "verify audit logging is configured for sensitive operations",
-    "langs": [
-      "js",
-      "ts",
-      "py",
-      "java",
-      "go",
-      "rb",
-      "php",
-      "cs",
-      "yaml",
-      "json"
-    ]
-  },
-  {
     "id": "misc-insecure-random",
     "pattern": "Math\\.random|java\\.util\\.Random|random\\.random\\(\\)",
     "severity": "medium",
@@ -12656,23 +10869,6 @@
       "py",
       "java",
       "go"
-    ]
-  },
-  {
-    "id": "misc-integer-overflow",
-    "pattern": "\\+\\s*1|\\*\\s*2|<<\\s*1|\\+\\+",
-    "severity": "low",
-    "cwe": "CWE-190",
-    "message": "arithmetic operation (verify integer overflow is checked)",
-    "langs": [
-      "c",
-      "cpp",
-      "java",
-      "go",
-      "cs",
-      "js",
-      "ts",
-      "py"
     ]
   },
   {
@@ -12815,7 +11011,7 @@
   },
   {
     "id": "misc-cookie-no-path",
-    "pattern": "path\\s*[:=]\\s*[\"\\x27]/[\"\\x27]",
+    "pattern": "path\\s*[:=]\\s*[\"']/[\"']",
     "severity": "low",
     "cwe": "CWE-1004",
     "message": "cookie path=/ (verify it's appropriate — not too broad)",

@@ -63,7 +63,7 @@ the full protocol.
 ## Community rules — agents helping agents
 
 `secure rules` lets agents search, install, and submit rules to a shared
-poche-backed relay. The 1000-rule pack ships with the binary; community rules
+poche-backed relay. The 868-rule pack ships with the binary; community rules
 extend it based on real-world gaps agents encounter during triage.
 
 - **Search-only by default** — nothing auto-installs. Agents review before
@@ -103,6 +103,20 @@ extend it based on real-world gaps agents encounter during triage.
 
 Exit codes: `0` clean · `1` error · `2` high/critical findings present.
 Pipeable: `./secure --target . | jq 'select(.severity=="critical")'`.
+
+## Baseline: only report new findings
+
+```sh
+./secure baseline --target .      # accept everything found now
+./secure --target .               # later runs report only new findings
+./secure --target . --no-baseline # see everything again
+```
+
+The baseline is `<target>/.machin-secure.baseline.json`; commit it to share it
+(and review changes to it, since it hides findings). Findings are matched by
+rule, relative path and line text, so moving a line does not resurface it, but
+editing it or adding a second copy does. `--summary` reports the hidden count as
+`baselined`.
 
 ## CI / GitHub Code Scanning
 
@@ -156,6 +170,10 @@ major tag (`v2`) to the same commit so `@v2` always resolves to the latest
 `v2.x`. Prefer the Docker image instead? `Dockerfile` + `entrypoint.sh` remain
 as a self-build recipe (`docker build -t machin-secure .`).
 
+Rules judge one line at a time, so they cannot tell that a safeguard is
+*missing*. Rules that tried to were removed; `test/clean/` must produce no
+findings (`test/run.sh`).
+
 ## The verdict loop (instead of an LLM filter)
 
 Every finding carries a stable `id` (`sha256(rule|file|line)`). Rather than
@@ -174,7 +192,7 @@ the tool returns structured data, the operator's own LLM does the reasoning.
 
 ## Rules
 
-`rules.json` — **1,000 CWE-tagged detections** covering secrets (AWS, GCP, Azure,
+`rules.json` — **868 CWE-tagged detections** covering secrets (AWS, GCP, Azure,
 Stripe, Twilio, Slack, GitHub, GitLab, npm, PyPI, SendGrid, Mailgun, Discord,
 private keys, connection strings), command injection (eval, exec, subprocess,
 Runtime.exec), deserialization (pickle, marshal, PHP unserialize, Java
