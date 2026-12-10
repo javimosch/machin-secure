@@ -1,8 +1,10 @@
 # machin-secure
 
+<p align="center"><img src="docs/icon.svg" width="112" alt="machin-secure icon"></p>
+
 A KISS, **agent-first** security auditor. Not built for humans reading a
 dashboard — built for an LLM agent (Devin, Claude Code, any coding agent) to
-run in a loop, pipe, and act on. One ~88 KB static binary compiled from
+run in a loop, pipe, and act on. One ~180 KB binary compiled from
 [machin](https://github.com/javimosch/machin)/MFL. No Docker, no browser
 automation, no LLM API client inside the tool itself.
 

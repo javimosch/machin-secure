@@ -4,9 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>machin-secure — KISS agent-first security auditor</title>
-<meta name="description" content="A deterministic regex security auditor where the tool owns no model — the calling agent IS the LLM. Single ~88KB binary, 868 CWE-tagged rules across 25 languages, SARIF 2.1.0 for GitHub Code Scanning.">
+<meta name="description" content="A deterministic regex security auditor where the tool owns no model — the calling agent IS the LLM. Single ~180KB binary, 868 CWE-tagged rules across 25 languages, SARIF 2.1.0 for GitHub Code Scanning.">
 <meta property="og:title" content="machin-secure — the tool owns no model, the agent is the LLM">
 <meta property="og:description" content="KISS agent-first security auditor. 868 CWE-tagged rules, 25 languages, SARIF 2.1.0, reusable GitHub Action. Built with machin/MFL.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://javimosch.github.io/machin-secure/">
+<meta property="og:image" content="https://javimosch.github.io/machin-secure/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
     --bg:#0a0c10; --panel:#12161d; --border:#222932; --fg:#e6edf3;
@@ -60,13 +66,14 @@
 </head>
 <body>
 <header><div class="wrap">
-  <div class="badge">v2.0.0 · 868 rules · 25 languages · SARIF 2.1.0</div>
+  <img src="icon.svg" width="104" height="104" alt="machin-secure icon" style="display:block;margin:0 auto 18px">
+  <div class="badge">v2.7.0 · 868 rules · 25 languages · SARIF 2.1.0</div>
   <h1>machin-secure</h1>
   <p class="tag">A security auditor where the tool owns <b>no model</b> — the calling agent <i>is</i> the LLM.<br>
-    Single ~88&nbsp;KB binary. Deterministic regex rules. Agent-managed verdicts. CI-native.</p>
+    Single ~180&nbsp;KB binary. Deterministic regex rules. Agent-managed verdicts. CI-native.</p>
   <div class="announce">
     <b>The KISS lesson, applied to SAST.</b> A deterministic regex engine over the
-    filesystem finds most of what a heavyweight agent finds — <span class="k">no Docker,
+    filesystem catches many common mistakes — <span class="k">no Docker,
     no browser, no LLM API client inside the tool</span>. The agent driving
     <code>secure</code> already has a model; it reads the findings, reasons, and
     writes back a verdict that persists across scans.
@@ -86,7 +93,7 @@
 
 <section id="split">
   <h2>The split — tool owns the scan, agent owns the judgment</h2>
-  <p class="lead">Every finding carries a stable <code>id</code> (<code>sha256(rule|file|line)</code>). The tool never calls an LLM to triage its own false positives — the calling agent does it with the model it already has, and persists the call.</p>
+  <p class="lead">Every finding carries a stable <code>id</code> (<code>sha256(rule|file|line text)</code>). The tool never calls an LLM to triage its own false positives — the calling agent does it with the model it already has, and persists the call.</p>
 <pre><span class="cm">#!/ the whole loop, no API key, no network call to a model provider</span>
 ./secure --target .                          <span class="cm"># JSONL findings on stdout</span>
 ./secure --target . <span class="cm">| jq 'select(.severity=="critical")'</span>
@@ -96,16 +103,19 @@
   <p class="cap">Same BYOK split as <a href="https://github.com/javimosch/grepapi">grepapi</a>'s <code>/v1/brief</code>: the tool returns structured data, the operator's own LLM completes the reasoning.</p>
 </section>
 
-<section id="perf">
-  <h2>Measured, not asserted</h2>
-  <p class="lead">Two independent levers, aimed at two different situations — scope for CI, parallelism for full audits.</p>
-  <table>
-    <tr><th>scan mode</th><th class="n">10.4k-file repo</th><th class="n">findings</th></tr>
-    <tr><td><b>--diff</b> (8 changed files)</td><td class="n">0.23s</td><td class="n">same 1950</td></tr>
-    <tr><td>full scan, 1 worker</td><td class="n">~4m37s</td><td class="n">1950</td></tr>
-    <tr><td>full scan, 8 workers</td><td class="n">1m28s</td><td class="n">1950</td></tr>
-  </table>
-  <p class="cap">Byte-identical findings every way. <code>--diff</code> is the actual fix for CI latency; the engine didn't need to get faster for this case to be fast.</p>
+<section id="baseline">
+  <h2>Baseline — report only what is new</h2>
+  <p class="lead">Accept what is already there, then see only new findings. Moving a line does not bring a finding back; editing it or adding a second copy does.</p>
+<pre>secure baseline --target .        <span class="cm"># accept current findings</span>
+secure --target .                 <span class="cm"># only new ones from now on</span>
+secure --target . --no-baseline   <span class="cm"># see everything again</span></pre>
+</section>
+
+<section id="deps">
+  <h2>Limits, and what to pair it with</h2>
+  <p class="lead">Rules judge one line at a time: no data-flow analysis, and they cannot tell that a safeguard is missing. Dependency CVEs are not checked; run <a href="https://github.com/google/osv-scanner">osv-scanner</a> for those.</p>
+<pre>osv-scanner scan source -r .      <span class="cm"># known vulnerabilities in dependencies</span>
+secure --target .                 <span class="cm"># risky patterns in your own code</span></pre>
 </section>
 
 <section id="usage">
@@ -138,13 +148,13 @@
     <div class="card"><h3>IaC / cloud</h3><p><span class="sev high">CWE-732/668/311</span> Terraform (public S3, 0.0.0.0/0 SGs, unencrypted RDS), Kubernetes (privileged, runAsUser:0, hostPath, hostNetwork, :latest), Docker (ADD URL, :latest, apt-get upgrade, COPY . .).</p></div>
     <div class="card"><h3>Frameworks</h3><p><span class="sev high">CWE-352/489</span> Django (ALLOWED_HOSTS=*, @csrf_exempt, SECURE_SSL_REDIRECT=False), Flask (debug=True RCE, hardcoded secret_key), FastAPI (CORS *), Spring (actuator exposed), Express (no body limit).</p></div>
     <div class="card"><h3>CI/CD pipeline</h3><p><span class="sev high">CWE-285/532/94</span> pull_request_target with secrets, write-all permissions, secrets in run steps, PR event data in scripts (script injection), continue-on-error masking scans.</p></div>
-    <div class="card"><h3>Dep / config hardening</h3><p><span class="sev high">CWE-1104/798</span> unpinned deps (requirements.txt, package.json ^/~, Cargo.toml *, Gemfile), config file secrets (.properties, TOML, INI), npm --no-audit.</p></div>
+    <div class="card"><h3>Dep / config hardening</h3><p><span class="sev high">CWE-1104/798</span> unpinned deps (requirements.txt, Cargo.toml *, Gemfile), config file secrets (.properties, TOML, INI), npm --no-audit.</p></div>
     <div class="card"><h3>Auth / session</h3><p><span class="sev crit">CWE-327/916/384</span> JWT alg:none (4 languages), unsalted password hashes, bcrypt low rounds, session fixation, plaintext password scheme, weak password length, non-crypto random for secrets.</p></div>
-    <div class="card"><h3>Web / API</h3><p><span class="sev med">CWE-942/601/352</span> CORS wildcard, open redirect, CSRF, SameSite=None, mass assignment, log injection, ReDoS, info exposure via tracebacks.</p></div>
+    <div class="card"><h3>Web / API</h3><p><span class="sev med">CWE-942/601/352</span> CORS wildcard, open redirect, SameSite=None, mass assignment, log injection, nested-quantifier ReDoS, info exposure via tracebacks.</p></div>
     <div class="card"><h3>API injection variants</h3><p><span class="sev crit">CWE-1336/1321/943/90</span> GraphQL (introspection, no depth/complexity limits), WebSocket origin, prototype pollution, NoSQL injection ($where, $gt), LDAP injection, SSTI (Jinja/EJS), SSRF (urlopen, axios, fetch, file_get_contents).</p></div>
     <div class="card"><h3>Crypto misuse</h3><p><span class="sev high">CWE-327/329/780</span> ECB mode, hardcoded IV/nonce/salt, AES-128/192, RSA <3072, PKCS1v1.5 padding (oracle attacks), deprecated crypto.random, MD5/SHA1 for passwords (5 languages).</p></div>
     <div class="card"><h3>PHP injection</h3><p><span class="sev crit">CWE-89/95/98/502</span> SQL with $_GET/$_POST, eval/include/unserialize with user input, file_get_contents SSRF, md5/sha1/crypt for passwords.</p></div>
-    <div class="card"><h3>Info disclosure</h3><p><span class="sev med">CWE-209/489/532/547</span> debug console.log, print with secrets, hardcoded IPs, HTTP (not HTTPS) URLs, verbose errors in prod, assert for sensitive checks, file upload without validation.</p></div>
+    <div class="card"><h3>Info disclosure</h3><p><span class="sev med">CWE-209/489/532/547</span> debug flags, print with secrets, hardcoded IPs, HTTP (not HTTPS) URLs, verbose errors in prod, assert on secrets.</p></div>
     <div class="card"><h3>C/C++ deep dive</h3><p><span class="sev high">CWE-134/120/770</span> format string attacks (printf/fprintf with variable), scanf %s without bounds, alloca (stack overflow), strtok (not thread-safe), atoi (no error handling), getenv without validation.</p></div>
     <div class="card"><h3>Rust / Go / Java</h3><p><span class="sev high">CWE-704/761/74/94</span> Rust transmute/from_raw/raw pointers/ptr::read/write, Go unsafe.Pointer/cgo/Sprintf-SQL/no-TLS, Java JNDI injection (Log4Shell), SpEL injection, XPath injection, SSRF, XML TransformerFactory (XXE).</p></div>
     <div class="card"><h3>Mobile (Android/iOS)</h3><p><span class="sev high">CWE-489/319/749</span> Android: debuggable=true, cleartext traffic, allowBackup, exported components, WebView JS + addJavascriptInterface (RCE). iOS: ATS disabled, plist secrets.</p></div>
@@ -193,7 +203,7 @@ jobs:
 
 <section>
   <h2>Built with</h2>
-  <p class="lead"><a href="https://github.com/javimosch/machin">machin</a> / MFL — a language optimized for the AI agent writing it. The scanner is ~500 lines of MFL, compiled to a single ~88&nbsp;KB static binary. <a href="VISION.html">Read the vision &amp; north star →</a></p>
+  <p class="lead"><a href="https://github.com/javimosch/machin">machin</a> / MFL — a language optimized for the AI agent writing it. The scanner is ~500 lines of MFL, compiled to a single ~180&nbsp;KB binary. <a href="VISION.html">Read the vision &amp; north star →</a></p>
 </section>
 
 </div>
