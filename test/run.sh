@@ -29,4 +29,5 @@ echo 'eval(req.query.x)' >> "$tmp/p/a.js"
 check "a second copy is new" "$(count "$tmp/p")" "$n"
 ./secure --target "$tmp/p" --baseline "$tmp/missing" >/dev/null 2>&1
 check "missing --baseline file errors" $? 92
+test/must.sh || fail=1
 exit $fail

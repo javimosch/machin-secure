@@ -1,0 +1,105 @@
+js	CWE-95	eval(req.query.x)
+ts	CWE-95	eval(req.query.x)
+tsx	CWE-95	eval(req.query.x)
+jsx	CWE-95	eval(req.query.x)
+vue	CWE-95	eval(req.query.x)
+mjs	CWE-95	eval(req.query.x)
+js	CWE-89	const q = "SELECT * FROM users WHERE id=" + req.query.id
+ts	CWE-89	const q = "SELECT * FROM users WHERE id=" + req.query.id
+tsx	CWE-89	const q = "SELECT * FROM users WHERE id=" + req.query.id
+jsx	CWE-89	const q = "SELECT * FROM users WHERE id=" + req.query.id
+vue	CWE-89	const q = "SELECT * FROM users WHERE id=" + req.query.id
+mjs	CWE-89	const q = "SELECT * FROM users WHERE id=" + req.query.id
+js	CWE-89	const q = `SELECT * FROM users WHERE id=${req.query.id}`
+ts	CWE-89	const q = `SELECT * FROM users WHERE id=${req.query.id}`
+tsx	CWE-89	const q = `SELECT * FROM users WHERE id=${req.query.id}`
+jsx	CWE-89	const q = `SELECT * FROM users WHERE id=${req.query.id}`
+vue	CWE-89	const q = `SELECT * FROM users WHERE id=${req.query.id}`
+mjs	CWE-89	const q = `SELECT * FROM users WHERE id=${req.query.id}`
+js	CWE-79	el.innerHTML = req.body.name
+ts	CWE-79	el.innerHTML = req.body.name
+tsx	CWE-79	el.innerHTML = req.body.name
+jsx	CWE-79	el.innerHTML = req.body.name
+vue	CWE-79	el.innerHTML = req.body.name
+mjs	CWE-79	el.innerHTML = req.body.name
+js	CWE-78	exec("ls " + req.query.dir)
+ts	CWE-78	exec("ls " + req.query.dir)
+tsx	CWE-78	exec("ls " + req.query.dir)
+jsx	CWE-78	exec("ls " + req.query.dir)
+vue	CWE-78	exec("ls " + req.query.dir)
+mjs	CWE-78	exec("ls " + req.query.dir)
+js	CWE-601	res.redirect(req.query.next)
+ts	CWE-601	res.redirect(req.query.next)
+tsx	CWE-601	res.redirect(req.query.next)
+jsx	CWE-601	res.redirect(req.query.next)
+vue	CWE-601	res.redirect(req.query.next)
+mjs	CWE-601	res.redirect(req.query.next)
+js	CWE-918	const r = await fetch(req.query.url)
+ts	CWE-918	const r = await fetch(req.query.url)
+tsx	CWE-918	const r = await fetch(req.query.url)
+jsx	CWE-918	const r = await fetch(req.query.url)
+vue	CWE-918	const r = await fetch(req.query.url)
+mjs	CWE-918	const r = await fetch(req.query.url)
+js	CWE-327	const h = crypto.createHash("md5")
+ts	CWE-327	const h = crypto.createHash("md5")
+tsx	CWE-327	const h = crypto.createHash("md5")
+jsx	CWE-327	const h = crypto.createHash("md5")
+vue	CWE-327	const h = crypto.createHash("md5")
+mjs	CWE-327	const h = crypto.createHash("md5")
+js	CWE-327	const h = crypto.createHash('sha1')
+ts	CWE-327	const h = crypto.createHash('sha1')
+tsx	CWE-327	const h = crypto.createHash('sha1')
+jsx	CWE-327	const h = crypto.createHash('sha1')
+vue	CWE-327	const h = crypto.createHash('sha1')
+mjs	CWE-327	const h = crypto.createHash('sha1')
+js	CWE-295	const agent = new https.Agent({ rejectUnauthorized: false })
+ts	CWE-295	const agent = new https.Agent({ rejectUnauthorized: false })
+tsx	CWE-295	const agent = new https.Agent({ rejectUnauthorized: false })
+jsx	CWE-295	const agent = new https.Agent({ rejectUnauthorized: false })
+vue	CWE-295	const agent = new https.Agent({ rejectUnauthorized: false })
+mjs	CWE-295	const agent = new https.Agent({ rejectUnauthorized: false })
+js	CWE-798	const password = "Sup3rS3cretValue123"
+ts	CWE-798	const password = "Sup3rS3cretValue123"
+tsx	CWE-798	const password = "Sup3rS3cretValue123"
+jsx	CWE-798	const password = "Sup3rS3cretValue123"
+vue	CWE-798	const password = "Sup3rS3cretValue123"
+mjs	CWE-798	const password = "Sup3rS3cretValue123"
+js	CWE-22	fs.readFile(req.query.path, cb)
+ts	CWE-22	fs.readFile(req.query.path, cb)
+tsx	CWE-22	fs.readFile(req.query.path, cb)
+jsx	CWE-22	fs.readFile(req.query.path, cb)
+vue	CWE-22	fs.readFile(req.query.path, cb)
+mjs	CWE-22	fs.readFile(req.query.path, cb)
+tsx	CWE-79	<div dangerouslySetInnerHTML={{ __html: body }} />
+jsx	CWE-79	<div dangerouslySetInnerHTML={{ __html: body }} />
+vue	CWE-79	<div v-html="body"></div>
+py	CWE-95	eval(request.args.get("x"))
+py	CWE-89	cursor.execute("SELECT * FROM users WHERE id=" + user_id)
+py	CWE-89	cursor.execute(f"SELECT * FROM users WHERE id={user_id}")
+py	CWE-78	os.system("ping " + host)
+py	CWE-502	data = pickle.loads(payload)
+py	CWE-327	h = hashlib.md5(password)
+py	CWE-295	r = requests.get(url, verify=False)
+py	CWE-798	password = "Sup3rS3cretValue123"
+py	CWE-22	f = open(request.args.get("path"))
+py	CWE-918	r = requests.get(request.args.get("url"))
+go	CWE-89	db.Query("SELECT * FROM users WHERE id=" + id)
+go	CWE-78	exec.Command("sh", "-c", userInput)
+go	CWE-295	cfg := &tls.Config{InsecureSkipVerify: true}
+go	CWE-327	h := md5.New()
+go	CWE-798	password := "Sup3rS3cretValue123"
+java	CWE-89	stmt.executeQuery("SELECT * FROM users WHERE id=" + id);
+java	CWE-78	Runtime.getRuntime().exec("ping " + host);
+java	CWE-502	ObjectInputStream in = new ObjectInputStream(request.getInputStream());
+java	CWE-327	MessageDigest md = MessageDigest.getInstance("MD5");
+java	CWE-798	String password = "Sup3rS3cretValue123";
+php	CWE-89	$r = mysqli_query($db, "SELECT * FROM users WHERE id=" . $_GET["id"]);
+php	CWE-78	system("ping " . $_GET["host"]);
+php	CWE-95	eval($_POST["code"]);
+php	CWE-79	echo $_GET["name"];
+php	CWE-502	$o = unserialize($_COOKIE["data"]);
+php	CWE-98	include($_GET["page"]);
+rb	CWE-89	User.where("name = '#{params[:name]}'")
+rb	CWE-78	system("ping #{params[:host]}")
+rb	CWE-95	eval(params[:code])
+rb	CWE-502	obj = Marshal.load(params[:data])

@@ -522,6 +522,22 @@ func extract_literal_one(pat) (lit) {
 	if len(out) >= 3 { lit = out }
 }
 
+// self_path is the running executable. args()[0] is not enough: found through
+// PATH it is a bare name. $PPID of the spawned shell is this process.
+func self_path() (p) {
+	_, out, _ := exec("readlink -f /proc/$PPID/exe")
+	p = trim(out)
+	if p == "" { p = args()[0] }
+}
+
+// the pack shipped beside the binary wins over a ./rules.json, which may belong
+// to the repository being scanned
+func default_rules_path() (p) {
+	p = dirname(self_path()) + "/rules.json"
+	k, _, _ := stat(p)
+	if k != 1 { p = "rules.json" }
+}
+
 // ---- rule applies to lang? ----
 
 func rule_applies(rule, lang) (b) {
@@ -529,6 +545,9 @@ func rule_applies(rule, lang) (b) {
 	for _, rl := range rule.langs {
 		if rl == "*" { b = true ; return }
 		if rl == lang { b = true ; return }
+		// JSX and Vue files hold JavaScript/TypeScript: they get those rules too
+		if rl == "js" && (lang == "jsx" || lang == "tsx" || lang == "vue") { b = true ; return }
+		if rl == "ts" && (lang == "tsx" || lang == "vue") { b = true ; return }
 	}
 }
 
@@ -1107,7 +1126,7 @@ func cmd_suppress(a) {
 
 func guide_json() (g) {
 	g = "{"
-	g = g + "\"machin-secure\":\"a free, deterministic, agent-first security scanner (868 rules, 25 languages, SARIF to GitHub)\","
+	g = g + "\"machin-secure\":\"a free, deterministic, agent-first security scanner (874 rules, 25 languages, SARIF to GitHub)\","
 	g = g + "\"one_liner\":\"A regex-based SAST that runs in your CI on every push for free — no per-developer seat tax, no LLM API calls, your code never leaves your runner. The scan loop is deterministic; the judgment (triage, false-positive suppression) is BYOK — your agent or your engineer decides, and the tool persists the verdict.\","
 	g = g + "\"model\":{"
 	g = g + "\"split\":\"DETERMINISTIC SCAN LOOP (regex rules, no API calls, free, every push) / BYOK JUDGMENT (your agent or engineer triages findings, files verdicts and suppression patterns that persist across scans). The tool never calls an LLM — the CLI is the agent interface.\","
@@ -1163,7 +1182,7 @@ func guide_json() (g) {
 
 func guide_human() (h) {
 	h = "# machin-secure — agent-first security scanner\n\n"
-	h = h + "A free, deterministic, regex-based SAST: 868 rules, 25 languages, SARIF to GitHub.\n"
+	h = h + "A free, deterministic, regex-based SAST: 874 rules, 25 languages, SARIF to GitHub.\n"
 	h = h + "The scan loop is deterministic and free; the judgment is BYOK — your agent decides.\n\n"
 	h = h + "## The model\n\n"
 	h = h + "- **Deterministic scan loop**: regex rules, no API calls, runs in CI on every push for free.\n"
@@ -1411,11 +1430,7 @@ func cmd_update(a) {
 	}
 
 	// 1. compute local version
-	bin_path := a[0]
-	// resolve to absolute path
-	_, abs, _ := exec("readlink -f " + bin_path)
-	abs = trim(abs)
-	if abs != "" { bin_path = abs }
+	bin_path := self_path()
 	local_ver := compute_local_version(bin_path)
 
 	// 2. fetch server version
@@ -1585,10 +1600,7 @@ func version_nudge() {
 	remote_ver = strip_quotes(remote_ver)
 
 	// compute local version
-	bin_path := args()[0]
-	_, abs, _ := exec("readlink -f " + bin_path)
-	abs = trim(abs)
-	if abs != "" { bin_path = abs }
+	bin_path := self_path()
 	local_ver := compute_local_version(bin_path)
 
 	if local_ver != "" && local_ver != remote_ver {
@@ -2351,7 +2363,7 @@ func main() {
 	}
 
 	target := ""
-	rules_path := "rules.json"
+	rules_path := ""
 	want_hart := false
 	want_summary := false
 	want_sarif := false
@@ -2417,7 +2429,7 @@ func main() {
 		println("")
 		println("options:")
 		println("  --target PATH        directory or file to scan (default: current dir)")
-		println("  --rules PATH         rules.json (default: ./rules.json)")
+		println("  --rules PATH         rules.json (default: beside the binary, else ./rules.json)")
 		println("  --summary            print only a summary JSON object, no per-finding lines")
 		println("  --sarif              emit a SARIF 2.1.0 report on stdout (for GitHub Code Scanning)")
 		println("                       — pipe to a file and upload with github/codeql-action/upload-sarif")
@@ -2476,6 +2488,7 @@ func main() {
 	// passive nudge (cli-update-spec §4): best-effort, throttled, stderr, non-blocking
 	version_nudge()
 
+	if rules_path == "" { rules_path = default_rules_path() }
 	rules := load_rules(rules_path)
 	if len(rules) == 0 {
 		fail(92, "rules_not_found", "no rules loaded from " + rules_path, "check --rules path, or use the bundled rules.json")

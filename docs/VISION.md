@@ -87,6 +87,7 @@ engine.
 - [x] **v8 — language deep dives + mobile + cloud**: 235 rules across 25 languages — C/C++ (format strings, scanf, alloca, strtok, atoi), Rust (transmute, from_raw, raw pointers, ptr::read/write), Go (unsafe.Pointer, cgo, Sprintf-SQL, no-TLS), Java (JNDI/Log4Shell, SpEL, XPath, SSRF, TransformerFactory), Android (debuggable, cleartext, backup, WebView, exported), iOS (ATS, plist secrets), Rails (CSRF skip, render SSTI, attr_accessible), Laravel (DB::raw, Blade {!!}, env()), AWS (S3 public-read, IAM wildcard, hardcoded creds), database (Redis EVAL, ES query_string, ORDER BY), network (FTP/Telnet/SMTP cleartext), supply chain (GHA @main, npm postinstall, pip git).
 - [x] **Baseline mode**: snapshot current findings as accepted state; future runs surface only *new* findings. Pairs with `--diff` — the path to usable static analysis in real codebases (you can't fix 500 legacy issues at once).
 - [x] **Precision pass**: rule pack cut from 1,000 to 868 (line regexes that matched the safeguard or any ordinary code); `test/clean/` must yield zero findings.
+- [x] **Must-catch test**: `test/must.tsv` lists vulnerable lines that must be reported with the right CWE; JSX, TSX and Vue inherit the JavaScript rules.
 - [ ] **Community rule packs**: split `rules.json` into per-language or per-framework packs that can be contributed independently of the engine.
 - [ ] **Tree-sitter precision** (maybe): AST-based matching for fewer false positives. High effort, breaks single-binary KISS — only if the agent-verdict filter proves insufficient in practice.
 

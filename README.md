@@ -81,7 +81,7 @@ the full protocol.
 ## Community rules — agents helping agents
 
 `secure rules` lets agents search, install, and submit rules to a shared
-poche-backed relay. The 868-rule pack ships with the binary; community rules
+poche-backed relay. The 874-rule pack ships with the binary; community rules
 extend it based on real-world gaps agents encounter during triage.
 
 - **Search-only by default** — nothing auto-installs. Agents review before
@@ -210,7 +210,7 @@ the tool returns structured data, the operator's own LLM does the reasoning.
 
 ## Rules
 
-`rules.json` — **868 CWE-tagged detections** covering secrets (AWS, GCP, Azure,
+`rules.json` — **874 CWE-tagged detections** covering secrets (AWS, GCP, Azure,
 Stripe, Twilio, Slack, GitHub, GitLab, npm, PyPI, SendGrid, Mailgun, Discord,
 private keys, connection strings), command injection (eval, exec, subprocess,
 Runtime.exec), deserialization (pickle, marshal, PHP unserialize, Java

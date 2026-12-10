@@ -346,7 +346,7 @@
   },
   {
     "id": "sql-template-interp",
-    "pattern": "(SELECT|INSERT|UPDATE|DELETE)\\s.*`\\$\\{",
+    "pattern": "(SELECT .* FROM |INSERT INTO |UPDATE .* SET |DELETE FROM ).*\\$\\{",
     "severity": "high",
     "cwe": "CWE-89",
     "message": "SQL query built with template interpolation (injection)",
@@ -548,7 +548,7 @@
   },
   {
     "id": "go-hardcoded-secret",
-    "pattern": "(secret|password|token|apikey)\\s*[:=]\\s*[\"'][^\"']{8,}[\"']",
+    "pattern": "(secret|password|token|apikey|apiKey)\\s*(:=|=|:)\\s*[\"'][^\"']{8,}[\"']",
     "severity": "high",
     "cwe": "CWE-798",
     "message": "hardcoded secret in source",
@@ -6483,21 +6483,6 @@
     ]
   },
   {
-    "id": "resource-leak-cursor",
-    "pattern": "cursor.*execute|cursor.*open",
-    "severity": "low",
-    "cwe": "CWE-404",
-    "message": "database cursor without close (resource leak)",
-    "langs": [
-      "py",
-      "java",
-      "rb",
-      "php",
-      "cs",
-      "go"
-    ]
-  },
-  {
     "id": "resource-leak-thread",
     "pattern": "new\\s+Thread\\s*\\(.*\\)\\.start\\(\\)",
     "severity": "low",
@@ -11063,6 +11048,82 @@
       "go",
       "java",
       "html"
+    ]
+  },
+  {
+    "id": "sql-concat-variable",
+    "pattern": "(SELECT .* FROM |INSERT INTO |UPDATE .* SET |DELETE FROM ).*[\"']\\s*\\+\\s*[A-Za-z_]",
+    "severity": "high",
+    "cwe": "CWE-89",
+    "message": "SQL built by concatenating a variable (use parameters)",
+    "langs": [
+      "js",
+      "ts",
+      "java",
+      "go",
+      "py",
+      "cs"
+    ]
+  },
+  {
+    "id": "py-sql-fstring",
+    "pattern": "(^|[^A-Za-z0-9_])f[\"'](SELECT .* FROM |INSERT INTO |UPDATE .* SET |DELETE FROM ).*\\{",
+    "severity": "high",
+    "cwe": "CWE-89",
+    "message": "SQL built with an f-string (use parameters)",
+    "langs": [
+      "py"
+    ]
+  },
+  {
+    "id": "js-weak-hash",
+    "pattern": "createHash\\s*\\(\\s*[\"'](md5|sha1)[\"']",
+    "severity": "medium",
+    "cwe": "CWE-327",
+    "message": "weak hash algorithm (MD5/SHA-1)",
+    "langs": [
+      "js",
+      "ts"
+    ]
+  },
+  {
+    "id": "py-path-from-request",
+    "pattern": "open\\s*\\(\\s*request\\.(args|form|values|json)",
+    "severity": "high",
+    "cwe": "CWE-22",
+    "message": "file opened from a request value (path traversal)",
+    "langs": [
+      "py"
+    ]
+  },
+  {
+    "id": "py-ssrf-from-request",
+    "pattern": "requests\\.(get|post|put|delete|head)\\s*\\(\\s*request\\.(args|form|values|json)",
+    "severity": "high",
+    "cwe": "CWE-918",
+    "message": "outbound request to a URL taken from the request (SSRF)",
+    "langs": [
+      "py"
+    ]
+  },
+  {
+    "id": "go-shell-c-variable",
+    "pattern": "exec\\.Command(Context)?\\s*\\(.*\"(sh|bash)\",\\s*\"-c\",\\s*[A-Za-z_]",
+    "severity": "high",
+    "cwe": "CWE-78",
+    "message": "shell -c with a variable command (command injection)",
+    "langs": [
+      "go"
+    ]
+  },
+  {
+    "id": "php-echo-request",
+    "pattern": "echo\\s+([\"'][^\"']*[\"']\\s*\\.\\s*)?\\$_(GET|POST|REQUEST|COOKIE)\\[",
+    "severity": "high",
+    "cwe": "CWE-79",
+    "message": "request value echoed without escaping (XSS)",
+    "langs": [
+      "php"
     ]
   }
 ]

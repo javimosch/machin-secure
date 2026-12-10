@@ -60,6 +60,8 @@ by default (override with `--store PATH`), excluded from scanning itself.
 
 **Writing rules:** one line at a time. Never match a safeguard to report its
 absence, and group alternations (`x.*(a|b)`, not `x.*a|b`). Run `test/run.sh`.
+A new detection gets a line in `test/must.tsv` and a safe twin in `test/clean/`.
+`jsx`, `tsx` and `vue` inherit the `js`/`ts` rules (`rule_applies`).
 
 ## Build
 

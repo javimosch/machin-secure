@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>machin-secure — KISS agent-first security auditor</title>
-<meta name="description" content="A deterministic regex security auditor where the tool owns no model — the calling agent IS the LLM. Single ~180KB binary, 868 CWE-tagged rules across 25 languages, SARIF 2.1.0 for GitHub Code Scanning.">
+<meta name="description" content="A deterministic regex security auditor where the tool owns no model — the calling agent IS the LLM. Single ~180KB binary, 874 CWE-tagged rules across 25 languages, SARIF 2.1.0 for GitHub Code Scanning.">
 <meta property="og:title" content="machin-secure — the tool owns no model, the agent is the LLM">
-<meta property="og:description" content="KISS agent-first security auditor. 868 CWE-tagged rules, 25 languages, SARIF 2.1.0, reusable GitHub Action. Built with machin/MFL.">
+<meta property="og:description" content="KISS agent-first security auditor. 874 CWE-tagged rules, 25 languages, SARIF 2.1.0, reusable GitHub Action. Built with machin/MFL.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -67,7 +67,7 @@
 <body>
 <header><div class="wrap">
   <img src="icon.svg" width="104" height="104" alt="machin-secure icon" style="display:block;margin:0 auto 18px">
-  <div class="badge">v2.7.0 · 868 rules · 25 languages · SARIF 2.1.0</div>
+  <div class="badge">v2.7.0 · 874 rules · 25 languages · SARIF 2.1.0</div>
   <h1>machin-secure</h1>
   <p class="tag">A security auditor where the tool owns <b>no model</b> — the calling agent <i>is</i> the LLM.<br>
     Single ~180&nbsp;KB binary. Deterministic regex rules. Agent-managed verdicts. CI-native.</p>
@@ -136,7 +136,7 @@ secure --target .                 <span class="cm"># risky patterns in your own 
 </section>
 
 <section id="rules">
-  <h2>868 CWE-tagged detections across 25 languages</h2>
+  <h2>874 CWE-tagged detections across 25 languages</h2>
   <p class="lead"><code>rules.json</code> is plain data, read fresh from disk every run — extend it without recompiling. The rule pack is the actual product; the engine is interchangeable.</p>
   <div class="grid">
     <div class="card"><h3>Secrets</h3><p><span class="sev crit">CWE-798</span> AWS, Google, Slack, GitHub PAT, Stripe, JWT, private keys, generic high-entropy, connection strings, config files (.properties, TOML, INI), hardcoded JWT secrets.</p></div>
