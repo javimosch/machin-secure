@@ -40,6 +40,22 @@ none of the infrastructure, cost, or attack surface.
   contract) pointing the agent at [hart.intrane.fr](https://hart.intrane.fr) —
   the agent authors and publishes its own HTML report with its own model.
 
+## Pair it with osv-scanner for dependency CVEs
+
+machin-secure reads **your code**; it does not check your dependencies against
+known CVEs. [osv-scanner](https://github.com/google/osv-scanner) does that, using
+the [OSV.dev](https://osv.dev) database. Run both:
+
+```sh
+go install github.com/google/osv-scanner/v2/cmd/osv-scanner@latest
+osv-scanner scan source -r .   # known vulnerabilities in dependencies
+./secure --target .            # risky patterns in your own code and config
+```
+
+osv-scanner queries OSV.dev with your package names and versions; see its
+[offline mode](https://google.github.io/osv-scanner/usage/offline-mode/) if that
+matters.
+
 ## Telemetry
 
 machin-secure collects **anonymous usage counts** — tool, version, which verb

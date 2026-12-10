@@ -1153,6 +1153,7 @@ func guide_json() (g) {
 	g = g + "\"--pending takes precedence over --show-all (even with show-all, pending excludes reviewed findings)\","
 	g = g + "\"exit codes: 0 = clean, 1 = error, 2 = high/critical findings present\","
 	g = g + "\"stdout = data (JSONL/SARIF/summary), stderr = nothing or logs — pipe-friendly\","
+	g = g + "\"no dependency CVE detection — also run osv-scanner (https://github.com/google/osv-scanner): osv-scanner scan source -r .\","
 	g = g + "\"the scan loop is regex SAST, not taint tracking — use CodeQL for data-flow analysis (it's free for public repos)\","
 	g = g + "\"telemetry: anonymous usage counts (tool, version, verb, os/arch, exit_class) — no identity, args or data. Disable: MACHIN_SECURE_TELEMETRY=0 or DO_NOT_TRACK=1. Inspect: secure telemetry. Disabled in CI by default\"],"
 	g = g + "\"version\":\"" + version + "\","
@@ -1195,7 +1196,8 @@ func guide_human() (h) {
 	h = h + "- The tool never calls an LLM — the agent does all triage\n"
 	h = h + "- Verdicts/patterns are per-repo — commit them to share across the team\n"
 	h = h + "- Exit codes: 0 = clean, 1 = error, 2 = high/critical findings present\n"
-	h = h + "- Regex SAST, not taint tracking — use CodeQL for data-flow analysis\n\n"
+	h = h + "- Regex SAST, not taint tracking — use CodeQL for data-flow analysis\n"
+	h = h + "- No dependency CVE detection — also run osv-scanner: `osv-scanner scan source -r .`\n\n"
 	h = h + "Version: " + version + "\n"
 }
 
