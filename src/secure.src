@@ -87,7 +87,7 @@ type WorkerResult struct {
 }
 
 // tool version — surfaced in SARIF tool.driver.version and --help
-var version = "2.7.1"
+var version = "2.8.0"
 
 // global run state (structs are pass-by-value in MFL; a global avoids copying)
 var run = Run{findings: []Finding{}}
