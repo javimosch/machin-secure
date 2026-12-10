@@ -43,6 +43,7 @@ type Run struct {
 	skipped    int
 	suppressed int
 	baselined  int
+	gitignored int
 	rules_n    int
 }
 
@@ -87,7 +88,7 @@ type WorkerResult struct {
 }
 
 // tool version — surfaced in SARIF tool.driver.version and --help
-var version = "2.8.0"
+var version = "2.9.0"
 
 // global run state (structs are pass-by-value in MFL; a global avoids copying)
 var run = Run{findings: []Finding{}}
@@ -95,6 +96,8 @@ var verdict_map = make(map[string]string)
 var patterns = []SuppressPattern{}
 var want_show_all = false
 var want_pending = false
+var ignored_map = make(map[string]bool)
+var rules_real = ""
 var context_n = 0
 // lang -> applicable rules, built once per distinct lang instead of once per
 // file (avoids re-walking all rules for every one of tens of thousands of files)
@@ -186,6 +189,35 @@ func should_skip_dir(name) (b) {
 	skip := []string{".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "coverage", ".next", ".nuxt", ".cache", "vendor", ".idea", ".vscode", "target", "deps", ".hg", ".svn"}
 	for _, s := range skip {
 		if s == name { b = true ; return }
+	}
+}
+
+// the loaded rule pack is full of the very strings it looks for
+func real_path(p) (r) {
+	_, out, _ := exec("readlink -f " + shell_quote(p))
+	r = trim(out)
+}
+
+// ---- .gitignore ----
+// Git itself says what is ignored, so nested ignore files, global excludes and
+// negations behave as they do everywhere else. Tracked files are never listed.
+// A target that is itself ignored was asked for by name: scan all of it.
+
+func shell_quote(s) (q) {
+	q = "'" + replace(s, "'", "'\\''") + "'"
+}
+
+func load_gitignored(target) {
+	git := "git -C " + shell_quote(target)
+	inside, _, _ := exec(git + " check-ignore -q . 2>/dev/null")
+	if inside == 0 { return }
+	code, out, _ := exec(git + " -c core.quotepath=off ls-files --others --ignored --exclude-standard --directory 2>/dev/null")
+	if code != 0 { return }
+	for _, p := range split(out, "\n") {
+		if p == "" || p == "./" { continue }
+		rel := p
+		if substr(rel, len(rel)-1, len(rel)) == "/" { rel = substr(rel, 0, len(rel)-1) }
+		ignored_map[target + "/" + rel] = true
 	}
 }
 
@@ -683,6 +715,7 @@ func collect_files(dir, depth) (jobs) {
 	entries := list_dir(dir)
 	for _, name := range entries {
 		full := dir + "/" + name
+		if has(ignored_map, full) { run.gitignored = run.gitignored + 1 ; continue }
 		k, size, _ := stat(full)
 		if k == 2 {
 			if should_skip_dir(name) { continue }
@@ -690,6 +723,7 @@ func collect_files(dir, depth) (jobs) {
 			for _, j := range sub { jobs = append(jobs, j) }
 		} else if k == 1 {
 			if is_own_store(name) { continue }
+			if name == "rules.json" && real_path(full) == rules_real { continue }
 			if size > 1000000 { run.skipped = run.skipped + 1 ; continue }
 			lang := lang_of(full)
 			if lang == "" { continue }
@@ -848,6 +882,7 @@ func emit_summary() {
 	m["skipped"] = run.skipped
 	m["suppressed"] = run.suppressed
 	m["baselined"] = run.baselined
+	m["gitignored"] = run.gitignored
 	m["rules"] = run.rules_n
 	// cli-output-spec §1: include version so consumers can detect schema changes.
 	// m is map[string]int, so we emit the ints via json(m) and splice in the
@@ -1165,6 +1200,7 @@ func guide_json() (g) {
 	g = g + "{\"goal\":\"find and install a community rule for a gap\",\"do\":[\"secure rules search 'goroutine leak'  # check if another agent wrote one\",\"secure rules install <rule-id>        # install it locally\",\"secure --target . --pending           # scan with the new community rule\"]},"
 	g = g + "{\"goal\":\"submit a rule you wrote to help other agents\",\"do\":[\"secure rules validate my-rule.json   # schema + ReDoS check\",\"secure rules submit my-rule.json      # send to the relay\",\"# other agents can now search and install your rule\"]}],"
 	g = g + "\"gotchas\":["
+	g = g + "\"a directory scan skips what git ignores (summary: gitignored); --no-gitignore scans it, e.g. a local .env\","
 	g = g + "\"POSIX ERE only — no PCRE features like (?!...) lookahead; they silently no-op\","
 	g = g + "\"\\\\d is NOT supported in POSIX ERE (silently fails to match) — use [0-9] instead; \\\\b, \\\\s, \\\\w DO work\","
 	g = g + "\"the tool never calls an LLM — the agent does all triage; the CLI is the agent interface (grepapi split)\","
@@ -1330,7 +1366,7 @@ func cmd_help_json(a) {
 	h = h + "\"version\":\"" + version + "\","
 	h = h + "\"output\":\"jsonl\","
 	h = h + "\"commands\":{"
-	h = h + "\"scan\":{\"args\":[\"[target]\"],\"flags\":[\"--rules PATH\",\"--summary\",\"--sarif\",\"--show-all\",\"--pending\",\"--baseline FILE\",\"--no-baseline\",\"--store PATH\",\"--patterns-store PATH\",\"--diff\",\"--diff-base REF\",\"--workers N\",\"--context N\",\"--hart\",\"--hart-owner NAME\",\"--hart-artifact NAME\",\"--json\",\"--no-interactive\",\"--yes\",\"--no-color\"],\"auth\":false},"
+	h = h + "\"scan\":{\"args\":[\"[target]\"],\"flags\":[\"--rules PATH\",\"--summary\",\"--sarif\",\"--show-all\",\"--pending\",\"--baseline FILE\",\"--no-baseline\",\"--no-gitignore\",\"--store PATH\",\"--patterns-store PATH\",\"--diff\",\"--diff-base REF\",\"--workers N\",\"--context N\",\"--hart\",\"--hart-owner NAME\",\"--hart-artifact NAME\",\"--json\",\"--no-interactive\",\"--yes\",\"--no-color\"],\"auth\":false},"
 	h = h + "\"baseline\":{\"args\":[],\"flags\":[\"--target PATH\",\"--baseline FILE\"],\"auth\":false},"
 	h = h + "\"verdict\":{\"args\":[\"<id>\",\"<keep|drop>\"],\"flags\":[\"--target PATH\",\"--store PATH\",\"--reason TEXT\",\"--stdin\"],\"auth\":false},"
 	h = h + "\"suppress\":{\"args\":[],\"flags\":[\"--target PATH\",\"--rule RULE\",\"--glob GLOB\",\"--reason TEXT\",\"--patterns-store PATH\",\"--stdin\"],\"auth\":false},"
@@ -2377,6 +2413,7 @@ func main() {
 	help := false
 	baseline_path := ""
 	no_baseline := false
+	no_gitignore := false
 
 	making_baseline := len(a) > 1 && a[1] == "baseline"
 	i := 1
@@ -2395,6 +2432,7 @@ func main() {
 		if arg == "--show-all" { want_show_all = true }
 		if arg == "--baseline" { i = i + 1 ; if i < len(a) { baseline_path = a[i] } }
 		if arg == "--no-baseline" { no_baseline = true }
+		if arg == "--no-gitignore" { no_gitignore = true }
 		if arg == "--pending" { want_pending = true }
 		if arg == "--diff" { want_diff = true }
 		if arg == "--diff-base" { want_diff = true ; i = i + 1 ; if i < len(a) { diff_base = a[i] } }
@@ -2445,6 +2483,7 @@ func main() {
 		println("  --baseline FILE      accepted findings to hide (default: <target-dir>/.machin-secure.baseline.json,")
 		println("                       written by `secure baseline`); --show-all includes them again")
 		println("  --no-baseline        ignore the baseline")
+		println("  --no-gitignore       also scan what git ignores (skipped by default in a git repo)")
 		println("  --diff               scan only files changed in the working tree (git diff --name-only)")
 		println("  --diff-base REF      scan only files changed vs REF (git diff --name-only REF...HEAD),")
 		println("                       for CI/PR-scoped scans; implies --diff. Target must be a git repo.")
@@ -2526,6 +2565,8 @@ func main() {
 		lang := lang_of(target)
 		if lang != "" { scan_file(target, lang, rules) }
 	} else {
+		if !no_gitignore { load_gitignored(target) }
+		rules_real = real_path(rules_path)
 		parallel_walk(target, rules, workers)
 	}
 

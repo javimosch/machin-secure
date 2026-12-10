@@ -98,6 +98,22 @@ false-positive surface for a SAST tool scanning its own rule pack — and
 exactly what `secure verdict` is for: triage once, drop the noise, it stays
 dropped.
 
+## 2026-12-10: ignore files and four noisy rules
+
+The table above predates 2.7.0. This round scanned a private Node codebase and
+machin-secure itself.
+
+- The private codebase did not finish within 10 minutes as it sat on disk;
+  skipping gitignored paths brought it to about 2 minutes.
+- `log-ssn` matched "sin" (as in "using") and `log-credit-card` matched "pan"
+  (as in "panel"): 244 critical findings there, none after the fix.
+- `dos-zip-bomb` and `info-disclosure-admin-url` matched the bare words "zip" and
+  "admin". Both now need an extraction call or a URL path.
+- Scanning itself, the tool no longer reads its own loaded `rules.json`.
+
+Still noisy: `output-csv-injection`, `conn-pool-no-timeout`,
+`error-swallow-broad`, and the private-key rules, which match a bare header string.
+
 ## What this proves
 
 1. **The 1000-rule pack fires on real code.** Not synthetic fixtures — real

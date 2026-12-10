@@ -5801,7 +5801,7 @@
   },
   {
     "id": "log-credit-card",
-    "pattern": "log.*(credit|card|cvv|pan|cc\\d)|console\\.(log|info).*(credit|card|cvv|pan)",
+    "pattern": "console\\.[a-z]+.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|Console\\.Write.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|ogger\\.[a-zA-Z]+.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|ogging\\.[a-zA-Z]+.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|log\\.[a-zA-Z]+.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|Log\\.[a-zA-Z]+.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|print.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|puts .*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|error_log.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))|syslog.*([Cc]redit[ _-]?[Cc]ard|[Cc]ard[ _-]?[Nn]um|(^|[^a-zA-Z])(cvv|CVV|cvc|CVC|PAN|cc_?[Nn]um)|[a-z](Cvv|Cvc|CVV))",
     "severity": "critical",
     "cwe": "CWE-532",
     "message": "credit card data logged (PCI DSS violation)",
@@ -5818,7 +5818,7 @@
   },
   {
     "id": "log-ssn",
-    "pattern": "log.*(ssn|social.security|sin)|console\\.(log|info).*(ssn|social.security)",
+    "pattern": "console\\.[a-z]+.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|Console\\.Write.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|ogger\\.[a-zA-Z]+.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|ogging\\.[a-zA-Z]+.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|log\\.[a-zA-Z]+.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|Log\\.[a-zA-Z]+.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|print.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|puts .*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|error_log.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)|syslog.*((^|[^a-zA-Z])(ssn|SSN|Ssn)([^a-z]|$)|[a-z](Ssn|SSN)|[Ss]ocial[ _-]?[Ss]ecurity)",
     "severity": "critical",
     "cwe": "CWE-532",
     "message": "SSN/social security number logged (PII leak)",
@@ -6073,7 +6073,7 @@
   },
   {
     "id": "info-disclosure-admin-url",
-    "pattern": "(admin|administrator|wp-admin|phpmyadmin)/?",
+    "pattern": "([\"'`])/(wp-admin|phpmyadmin|admin|administrator)(/|[?]|[\"'`])|https?://[^ \"'`]*/(wp-admin|phpmyadmin|admin|administrator)(/|[?]|[\"'` ]|$)",
     "severity": "low",
     "cwe": "CWE-200",
     "message": "admin URL pattern (information leak — enumerate admin panel)",
@@ -6528,7 +6528,7 @@
   },
   {
     "id": "dos-zip-bomb",
-    "pattern": "zip|gzip|deflate|unzip|extract",
+    "pattern": "extractall\\(|extractAllTo|unzipper\\.|unzipSync\\(|\\.unzip\\(|gunzip\\(|gunzipSync\\(|inflate(Raw)?(Sync)?\\(|createGunzip\\(|createInflate\\(|createUnzip\\(|ZipFile\\(|ZipInputStream|GZIPInputStream|gzip\\.NewReader\\(|zip\\.OpenReader\\(|zip\\.NewReader\\(|new ZipArchive|Zip::File|new AdmZip\\(|gzip\\.GzipFile\\(|(zlib|gzip|bz2|lzma|zstd)\\.decompress\\(",
     "severity": "low",
     "cwe": "CWE-409",
     "message": "zip extraction — verify decompression size limit (zip bomb risk)",

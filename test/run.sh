@@ -29,5 +29,15 @@ echo 'eval(req.query.x)' >> "$tmp/p/a.js"
 check "a second copy is new" "$(count "$tmp/p")" "$n"
 ./secure --target "$tmp/p" --baseline "$tmp/missing" >/dev/null 2>&1
 check "missing --baseline file errors" $? 92
+mkdir "$tmp/g" "$tmp/g/ig" "$tmp/g/src"
+git -C "$tmp/g" init -q
+echo 'ig/' > "$tmp/g/.gitignore"
+echo 'eval(req.query.x)' > "$tmp/g/ig/a.js"
+echo 'eval(req.query.x)' > "$tmp/g/src/b.js"
+check "gitignored files are skipped" "$(count "$tmp/g")" "$n"
+check "--no-gitignore scans them" "$(count "$tmp/g" --no-gitignore)" "$((n*2))"
+check "an ignored target is scanned" "$(count "$tmp/g/ig")" "$n"
+cp rules.json "$tmp/p/rules.json"
+check "the loaded rule pack is not scanned" "$(./secure --target "$tmp/p" --rules "$tmp/p/rules.json" --no-baseline | grep -c '/rules.json"')" 0
 test/must.sh || fail=1
 exit $fail

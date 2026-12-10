@@ -122,6 +122,13 @@ extend it based on real-world gaps agents encounter during triage.
 Exit codes: `0` clean · `1` error · `2` high/critical findings present.
 Pipeable: `./secure --target . | jq 'select(.severity=="critical")'`.
 
+## What gets scanned
+
+In a git repository, a directory scan skips what git ignores (`.gitignore`,
+nested ignore files, global excludes). The summary counts those skipped entries
+as `gitignored`. Use `--no-gitignore` to scan them too, for example to look for
+secrets in a local `.env`. A target that is itself ignored is scanned in full.
+
 ## Baseline: only report new findings
 
 ```sh
